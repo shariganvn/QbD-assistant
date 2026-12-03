@@ -33,6 +33,14 @@ class Manifest(Strict):
         return next((e for e in self.entries if e.file_id == file_id), None)
 
 
+class FingerprintShard(Strict):
+    """One file's word-window hashes, written beside the manifest. Holds no text and no salt."""
+
+    file_id: str = Field(min_length=1)
+    classification: Classification
+    shingles: frozenset[str] = Field(min_length=1)
+
+
 class PayloadPart(Strict):
     kind: Literal["instruction", "intake", "evidence"]
     text: str
