@@ -9,11 +9,11 @@ import argparse
 import os
 import sys
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
 
 from qbd_core import run
 from qbd_core.modules.accounts.api import ROLES, AccountError, UserStore
-from qbd_core.modules.egress_gate.api import try_load_manifest
 from qbd_core.modules.evidence.api import load_documents
 from qbd_core.modules.provider_access.api import HTTP_PROVIDERS
 
@@ -24,6 +24,13 @@ MAX_IDS = 10
 def add_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--documents", default=None, help="JSON list of knowledge documents")
     parser.add_argument("--manifest", default=None, help="Kho manifest")
+    parser.add_argument("--fingerprints-dir", default=None, help="folder of per-file shards")
+    parser.add_argument(
+        "--allow-missing-fingerprint",
+        action="append",
+        default=None,
+        help="file_id with no shard; repeat for several",
+    )
     parser.add_argument("--users-file", default=None, help="accounts made with user-add")
     parser.add_argument("--provider", choices=sorted(HTTP_PROVIDERS), default=None)
     parser.add_argument("--model", default=None)
@@ -53,11 +60,20 @@ def check_documents(path: str):
     return documents, rows
 
 
-def check_manifest(path: str):
-    manifest = try_load_manifest(path)
+def check_manifest(
+    path: str,
+    fingerprints_dir: str | None = None,
+    allow_missing: Sequence[str] | None = None,
+):
+    manifest = run.load_send_manifest(path, fingerprints_dir, allow_missing)
     if manifest is None:
+        where = " or fingerprint folder" if fingerprints_dir else ""
         return None, [
-            ("FAIL", "manifest", "missing, unreadable or inconsistent; nothing can be sent")
+            (
+                "FAIL",
+                "manifest",
+                f"manifest{where} missing, unreadable or inconsistent; nothing can be sent",
+            )
         ]
     classes = Counter(e.classification.value for e in manifest.entries)
     allowed = sum(
@@ -65,7 +81,28 @@ def check_manifest(path: str):
         for e in manifest.entries
     )
     detail = f"{len(manifest.entries)} entries; classes {_classes(classes)}; {allowed} may leave"
-    return manifest, [("ok", "manifest", detail)]
+    rows = [("ok", "manifest", detail)]
+    restricted = [e for e in manifest.entries if e.classification.value != "A"]
+    hashed = sum(bool(e.shingles) for e in restricted)
+    unhashed = len(restricted) - hashed
+    if fingerprints_dir:
+        rows.append(
+            (
+                "ok",
+                "fingerprints",
+                f"{hashed} of {len(restricted)} restricted entries have fingerprints",
+            )
+        )
+    elif unhashed:
+        rows.append(
+            (
+                "warn",
+                "fingerprints",
+                f"{unhashed} of {len(restricted)} restricted entries have no fingerprints; "
+                "pasted restricted text is not caught (see --fingerprints-dir)",
+            )
+        )
+    return manifest, rows
 
 
 def check_crossref(documents, manifest):
@@ -100,8 +137,21 @@ def check_accounts(path: str):
     return [("ok", "accounts", detail)]
 
 
-def check_provider(name: str, model: str | None, manifest_path: str | None):
-    problems = run.provider_problems(name, model, manifest_path, os.environ)
+def check_provider(
+    name: str,
+    model: str | None,
+    manifest_path: str | None,
+    fingerprints_dir: str | None = None,
+    allow_missing: Sequence[str] | None = None,
+):
+    problems = run.provider_problems(
+        name,
+        model,
+        manifest_path,
+        os.environ,
+        fingerprints_dir=fingerprints_dir,
+        allow_missing=allow_missing,
+    )
     if problems:
         return [("FAIL", f"provider {name}", p) for p in problems]
     return [("ok", f"provider {name}", f"model {model} can be used")]
@@ -125,7 +175,9 @@ def doctor(args: argparse.Namespace) -> int:
     else:
         rows.append(("skip", "documents", "not checked"))
     if args.manifest:
-        manifest, found = check_manifest(args.manifest)
+        manifest, found = check_manifest(
+            args.manifest, args.fingerprints_dir, args.allow_missing_fingerprint
+        )
         rows += found
     else:
         rows.append(("skip", "manifest", "not checked"))
@@ -137,7 +189,13 @@ def doctor(args: argparse.Namespace) -> int:
         else [("skip", "accounts", "not checked")]
     )
     if args.provider:
-        rows += check_provider(args.provider, args.model, args.manifest)
+        rows += check_provider(
+            args.provider,
+            args.model,
+            args.manifest,
+            args.fingerprints_dir,
+            args.allow_missing_fingerprint,
+        )
     else:
         rows.append(("skip", "provider", "not checked"))
     rows += check_workdir(args.workdir) if args.workdir else [("skip", "workdir", "not checked")]

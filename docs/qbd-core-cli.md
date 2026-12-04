@@ -9,7 +9,7 @@ page is rendered).
 |---|---|
 | `cqa-propose --substance S --form F --market M --out proposal.json` | Candidate CQA for the dosage-form group, bound to the input; a person fills the confirmation template. |
 | `accept --cases cases.json --out-dir DIR` | Runs every acceptance case twice through `run`; writes one report per case, `g-10.txt` and `g-10-data-requests.md` only if every case met its expected exit code with identical bytes (else exit 11, nothing written; 12 unreadable cases). |
-| `run --substance S [--substance S2 ...] --form F --market M --documents docs.json --out draft.json [--date YYYY-MM-DD] [--cqa-confirmation signed.json] [--render-dir DIR] [--trial-file REPORT.docx ...] [--provider-recording FILE --model NAME [--manifest FILE] [--provider-destination remote|local]]` | Build the gap-flagged draft, run the quality gate, publish `draft.json`, `draft.quality.json` and, with `--render-dir`, `p2-orientation-draft.html`. |
+| `run --substance S [--substance S2 ...] --form F --market M --documents docs.json --out draft.json [--date YYYY-MM-DD] [--cqa-confirmation signed.json] [--render-dir DIR] [--trial-file REPORT.docx ...] [--provider-recording FILE --model NAME [--manifest FILE [--fingerprints-dir DIR] [--allow-missing-fingerprint FILE_ID ...]] [--provider-destination remote|local]]` | Build the gap-flagged draft, run the quality gate, publish `draft.json`, `draft.quality.json` and, with `--render-dir`, `p2-orientation-draft.html`. |
 | `render --draft draft.json --out-dir DIR` | Render an existing draft to the HTML page. |
 
 `--trial-file` gives the team's own trial reports. They are read by code only (never sent to a model); each table is named by its header words, and a table that matches no kind or several is listed as not recognised, never guessed.
@@ -75,4 +75,6 @@ Safeguards: loopback only; another `Host` is refused; every POST needs the per-s
 
 ## Doctor
 
-`doctor [--documents F] [--manifest F] [--users-file F] [--provider NAME --model M] [--workdir DIR]` checks what a real run needs and writes nothing and sends nothing. It prints `[ok]`, `[FAIL]` or `[skip]` per item with counts and file ids only (never file names, text or key values) and exits 17 when anything fails. The provider check uses the same function `run` uses to refuse (`run.provider_problems`), so the two always agree. The full order of steps is in `docs/qbd-core-quickstart.md`.
+`doctor [--documents F] [--manifest F] [--users-file F] [--fingerprints-dir DIR] [--allow-missing-fingerprint FILE_ID ...] [--provider NAME --model M] [--workdir DIR]` checks what a real run needs and writes nothing and sends nothing. It prints `[ok]`, `[warn]`, `[FAIL]` or `[skip]` per item with counts and file ids only (never file names, text or key values) and exits 17 when anything fails. The provider check uses the same function `run` uses to refuse (`run.provider_problems`), so the two always agree. The full order of steps is in `docs/qbd-core-quickstart.md`.
+
+`--fingerprints-dir` reads one `<file_id>.json` shard per restricted Kho file beside the manifest, so pasted restricted text is blocked before any send. A class B/C file with no shard blocks every send unless named with `--allow-missing-fingerprint`. Without the folder, `doctor` warns when restricted entries carry no hashes.

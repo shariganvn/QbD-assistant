@@ -18,6 +18,8 @@ G-03 passes with trap payloads.
 ## Closing G-03 against real Kho text
 Approval status: on 2026-10-31 the project owner reported that the head of R&D approved hash files (no text) leaving the machine for this purpose. The written record is still to be attached here.
 
+Written record received 2026-12-05: the approval form for taking the class B/C fingerprint file out of Drive, returned by the project owner, who accepts it as the record. It is incomplete: the destination path and people (section 2), the A/B choice, owner and dates for the 8 files without hashes (section 4), and the expiry date and keep/delete choice for the Drive folder (section 5) are blank; the signatures are typed "Chấp nhận"; the approver's identity cannot be verified from the form. G-03 stays `unverified` until the 8-file decision is recorded and the trap runs against the shards.
+
 Primary route: run `kho-fingerprint` on the machine that holds the Kho text, with approval of the head of R&D that hashes (no text) may leave it; run the leak trap against the real fingerprints at that machine and report counts only to `g-03.txt`.
 
 Fallback route, to use only if the primary one cannot be done (no approval, or no machine that can run the command): a time-boxed exception, written and signed by the head of R&D, to load class B/C files into a cloud session and run `kho-load` plus the trap there. Needs scope (files needed for G-03 only), an end date, deletion of files and container afterwards, output outside any git tree, and a report with counts and SHA-256 only. Claude does not apply it on its own. The gate is then recorded as closed by an approved exception, not as designed.

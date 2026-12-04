@@ -8,7 +8,7 @@ import os
 import sys
 import tempfile
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import date
 from pathlib import Path
 
@@ -24,7 +24,13 @@ from qbd_core.modules.dossier_drafting.api import (
     propose_cqa,
     validate_intake,
 )
-from qbd_core.modules.egress_gate.api import Destination, Manifest, shingles, try_load_manifest
+from qbd_core.modules.egress_gate.api import (
+    Destination,
+    Manifest,
+    shingles,
+    try_load_manifest,
+    try_load_manifest_with_shards,
+)
 from qbd_core.modules.evidence.api import (
     InMemoryKnowledge,
     KhoLoadError,
@@ -78,6 +84,17 @@ def add_arguments(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument("--model", default=None, help="model name the recording was made for")
     parser.add_argument("--manifest", default=None, help="Kho manifest; without it nothing is sent")
+    parser.add_argument(
+        "--fingerprints-dir",
+        default=None,
+        help="folder of per-file fingerprint shards; restricted files without one block every send",
+    )
+    parser.add_argument(
+        "--allow-missing-fingerprint",
+        action="append",
+        default=None,
+        help="file_id with no shard that stays restricted but adds no hashes; repeat for several",
+    )
     parser.add_argument(
         "--provider-destination",
         choices=[d.value for d in Destination],
@@ -154,6 +171,29 @@ def _knowledge(path: str) -> InMemoryKnowledge:
         raise DocumentsUnreadable(type(error).__name__) from error
 
 
+def load_send_manifest(
+    manifest_path: str | None,
+    fingerprints_dir: str | None,
+    allow_missing: Sequence[str] | None,
+) -> Manifest | None:
+    """The manifest a send is checked against; `None` blocks every remote send."""
+    if not manifest_path:
+        return None
+    if not fingerprints_dir:
+        return try_load_manifest(manifest_path)
+    return try_load_manifest_with_shards(
+        manifest_path, fingerprints_dir, frozenset(allow_missing or ())
+    )
+
+
+def _args_manifest(args: argparse.Namespace) -> Manifest | None:
+    return load_send_manifest(
+        getattr(args, "manifest", None),
+        getattr(args, "fingerprints_dir", None),
+        getattr(args, "allow_missing_fingerprint", None),
+    )
+
+
 def _llm(args: argparse.Namespace) -> LlmSetup | None:
     """Model agents run only when a recording and a model name are both given."""
     recording = getattr(args, "provider_recording", None)
@@ -169,9 +209,7 @@ def _llm(args: argparse.Namespace) -> LlmSetup | None:
         provider = RecordedProvider.from_file(recording, destination)
     except (OSError, ValueError, AttributeError) as error:
         raise ProviderSetupError(type(error).__name__) from error
-    path = getattr(args, "manifest", None)
-    manifest = try_load_manifest(path) if path else None
-    return LlmSetup(ProviderGateway(provider, {model}, manifest), model)
+    return LlmSetup(ProviderGateway(provider, {model}, _args_manifest(args)), model)
 
 
 def provider_problems(
@@ -180,6 +218,8 @@ def provider_problems(
     manifest_path: str | None,
     environ: Mapping[str, str],
     recording: str | None = None,
+    fingerprints_dir: str | None = None,
+    allow_missing: Sequence[str] | None = None,
 ) -> list[str]:
     """Every reason a real provider cannot be used now, first reason first. Empty means usable.
 
@@ -195,9 +235,12 @@ def provider_problems(
         problems.append("provider is switched off in providers.json")
     if model and model not in config.approved_models:
         problems.append("model is not on the approved list")
-    manifest = try_load_manifest(manifest_path) if manifest_path else None
-    if manifest is None:
-        problems.append("--manifest is missing or unreadable; nothing can be sent")
+    if load_send_manifest(manifest_path, fingerprints_dir, allow_missing) is None:
+        problems.append(
+            "--manifest or --fingerprints-dir is missing or unusable; nothing can be sent"
+            if fingerprints_dir
+            else "--manifest is missing or unreadable; nothing can be sent"
+        )
     if config.enabled and not environ.get(config.api_key_env):
         problems.append(f"{config.api_key_env} is not set")
     if not problems:
@@ -211,10 +254,18 @@ def provider_problems(
 def _real_llm(args: argparse.Namespace, recording: str | None, model: str | None) -> LlmSetup:
     """Every missing prerequisite refuses; nothing falls back to another provider."""
     path = getattr(args, "manifest", None)
-    problems = provider_problems(args.provider, model, path, os.environ, recording)
+    problems = provider_problems(
+        args.provider,
+        model,
+        path,
+        os.environ,
+        recording,
+        getattr(args, "fingerprints_dir", None),
+        getattr(args, "allow_missing_fingerprint", None),
+    )
     if problems:
         raise ProviderSetupError(problems[0])
-    manifest = try_load_manifest(path)
+    manifest = _args_manifest(args)
     provider = build_provider(args.provider, load_config(args.provider), os.environ)
     return LlmSetup(ProviderGateway(provider, {model}, manifest), model)
 
