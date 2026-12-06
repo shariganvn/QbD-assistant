@@ -17,5 +17,6 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install -e ".[dev]"
       - run: npm ci --ignore-scripts
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - run: ruff check qbd_core
       - run: python -m pytest -q
