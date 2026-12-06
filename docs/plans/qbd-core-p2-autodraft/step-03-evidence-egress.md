@@ -1,7 +1,7 @@
 ---
 title: "Step 03 - Evidence and egress"
 workstream: qbd-core-p2-autodraft
-status: pending
+status: done
 ---
 
 # Step 03 - Evidence and egress

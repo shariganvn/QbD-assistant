@@ -30,7 +30,7 @@ Architecture: `docs/architecture/ADR-qbd-core-module-boundaries.md`.
 | 00 Governance | step-00-governance.md | [x] |
 | 01 Skeleton and contracts | step-01-skeleton-contracts.md | [x] local; CI run pending |
 | 02 Intake and config | step-02-intake-config.md | [ ] G-01, G-02 pass; CTD/ACTD cross-check open |
-| 03 Evidence and egress | step-03-evidence-egress.md | [ ] |
+| 03 Evidence and egress | step-03-evidence-egress.md | [x] G-03 pass (evidence in g-03.txt); approval form incomplete, see step file |
 | 04 Dossier drafting | step-04-dossier-drafting.md | [ ] |
 | 05 Quality and render | step-05-quality-render.md | [ ] |
 | 06 Acceptance | step-06-acceptance.md | [ ] (accept command done; sign-off pending) |
