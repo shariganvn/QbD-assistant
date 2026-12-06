@@ -6,28 +6,30 @@ No file name, text or hash of a Kho file appears in this report. The shards stay
 
 1. Fingerprinting (run inside Drive, where the files stay)
    restricted entries in docs/kho/manifest.json (class B 119 + C 25): 144
-   fingerprinted: 138 (136 in the first run; 2 of the 7 PDFs over 50 MB on a second run that copies them
-     inside Drive)
-   not fingerprinted: 6  (4 refused by Google's converter, 1 convert_failed, 1 converted but no text)
+   fingerprinted: 142 (136 in the first run; 2 more on a second run that copies PDFs inside Drive;
+     4 more on this machine from PDFs the project owner allowed to be downloaded, text by pdftotext,
+     same hash definition, no salt)
+   not fingerprinted: 2  (PDFs with no text layer; pdftotext gives nothing and no OCR tool is installed)
    self test: passed
    leak trap inside Drive: 690 payloads blocked, 0 leaked (second run; first run 680)
    allowed controls: 414 of 414
    combined fingerprint file: refused at 52 MB (over the 45 MB write limit), so per-file shards are used
 
 2. Shards on this machine (copied by the project owner's approval of 2026-12-05)
-   shard files received: 138, plus progress file and report file (140 files, 44.3 MB)
+   shard files: 142 (138 received from Drive plus 4 made here), plus progress file and report file
    shard ids outside the manifest: 0
 
 3. Loader and doctor on the real manifest and shards
-   command: python -m qbd_core doctor --manifest docs/kho/manifest.json --fingerprints-dir <shards> --allow-missing-fingerprint <the 6 ids>
+   command: python -m qbd_core doctor --manifest docs/kho/manifest.json --fingerprints-dir <shards> --allow-missing-fingerprint <the 2 ids>
    result: exit 0
    [ok] manifest: 393 entries; classes A 249, B 119, C 25, ? 0; 28 may leave
-   [ok] fingerprints: 138 of 144 restricted entries have fingerprints
-   without the 6 ids listed the loader returns no manifest (fail closed): covered by the shard tests
+   [ok] fingerprints: 142 of 144 restricted entries have fingerprints
+   without the 2 ids listed the loader returns no manifest (fail closed): covered by the shard tests
 
 Not done
-   - 6 restricted files have no hashes. Pasted text from them is not caught by the 8-word check; their ids stay blocked as sources. Getting hashes for them needs the PDFs split into smaller parts or OCRed outside Apps Script; otherwise the project owner decides to keep them as allowed-missing with owner and expiry.
+   - 2 restricted files have no hashes (scans). Pasted text from them is not caught by the 8-word check; their ids stay blocked as sources. Getting hashes for them needs OCR; otherwise the project owner decides to keep them as allowed-missing with owner and expiry.
+   - 6 PDFs were downloaded for this; the 4 that were hashed are deleted, the 2 scans stay in a temporary folder outside git until OCR is decided.
    - The trap was not re-run in Python on real text: payloads cannot be built from hashes alone. The Drive-side trap above is the only real-text trap result. The project owner accepted it as the real-text trap result on 2026-12-06 (stated in chat, not signed).
    - Approval record: oral approval 2026-10-31; written form received 2026-12-05, incomplete (see step-03 document).
 
-Reopen condition: the 6-file decision (owner, expiry, class) is recorded. The Drive-side trap is accepted; nothing else is open.
+Reopen condition: the decision on the 2 files (owner, expiry, class) is recorded. The Drive-side trap is accepted; nothing else is open.
