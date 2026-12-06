@@ -1,0 +1,32 @@
+G-03 evidence against the real Kho manifest - counts only
+Date: 2026-12-06
+Status: UNVERIFIED (partial evidence; see "Not done")
+
+No file name, text or hash of a Kho file appears in this report. The shards stay outside git.
+
+1. Fingerprinting (run inside Drive, where the files stay)
+   restricted entries in docs/kho/manifest.json (class B 119 + C 25): 144
+   fingerprinted: 136
+   not fingerprinted: 8  (7 too_large over 50 MB, 1 convert_failed)
+   self test: passed
+   leak trap inside Drive: 680 payloads blocked, 0 leaked
+   allowed controls: 408 of 408
+   combined fingerprint file: refused at 52 MB (over the 45 MB write limit), so per-file shards are used
+
+2. Shards on this machine (copied by the project owner's approval of 2026-12-05)
+   shard files received: 136, plus progress file and report file (138 files, 41.3 MB)
+   shard ids outside the manifest: 0
+
+3. Loader and doctor on the real manifest and shards
+   command: python -m qbd_core doctor --manifest docs/kho/manifest.json --fingerprints-dir <shards> --allow-missing-fingerprint <the 8 ids>
+   result: exit 0
+   [ok] manifest: 393 entries; classes A 249, B 119, C 25, ? 0; 28 may leave
+   [ok] fingerprints: 136 of 144 restricted entries have fingerprints
+   without the 8 ids listed the loader returns no manifest (fail closed): covered by the shard tests
+
+Not done
+   - 8 restricted files have no hashes. Pasted text from them is not caught by the 8-word check; their ids stay blocked as sources. Decision (keep as allowed-missing with owner and expiry, or fingerprint another way) is still with the project owner.
+   - The trap was not re-run in Python on real text: payloads cannot be built from hashes alone. The Drive-side trap above is the only real-text trap result.
+   - Approval record: oral approval 2026-10-31; written form received 2026-12-05, incomplete (see step-03 document).
+
+Reopen condition: the 8-file decision is recorded and the owner accepts the Drive-side trap as the real-text trap (or runs it on the machine that holds the text).
