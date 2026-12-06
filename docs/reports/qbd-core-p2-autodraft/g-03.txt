@@ -26,7 +26,7 @@ No file name, text or hash of a Kho file appears in this report. The shards stay
 
 Not done
    - 8 restricted files have no hashes. Pasted text from them is not caught by the 8-word check; their ids stay blocked as sources. Decision (keep as allowed-missing with owner and expiry, or fingerprint another way) is still with the project owner.
-   - The trap was not re-run in Python on real text: payloads cannot be built from hashes alone. The Drive-side trap above is the only real-text trap result.
+   - The trap was not re-run in Python on real text: payloads cannot be built from hashes alone. The Drive-side trap above is the only real-text trap result. The project owner accepted it as the real-text trap result on 2026-12-06 (stated in chat, not signed).
    - Approval record: oral approval 2026-10-31; written form received 2026-12-05, incomplete (see step-03 document).
 
-Reopen condition: the 8-file decision is recorded and the owner accepts the Drive-side trap as the real-text trap (or runs it on the machine that holds the text).
+Reopen condition: the 8-file decision (owner, expiry, class) is recorded. The Drive-side trap is accepted; nothing else is open.
