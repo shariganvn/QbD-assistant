@@ -84,7 +84,7 @@ export function draftFailures(draft, tokens = loadReferenceTokens()) {
   ];
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [target, ...rest] = process.argv.slice(2);
   if (!target) {
     process.stderr.write("usage: sample-boundary.mjs <draft.json> [--text <extracted-text-file>]\n");
