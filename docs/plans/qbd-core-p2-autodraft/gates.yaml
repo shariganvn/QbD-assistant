@@ -52,8 +52,8 @@ gates:
       - manifest missing or unreadable -> block all egress
     evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-03.txt
     owner_step: "03"
-    progress: framework tests pass against a synthetic manifest (docs/reports/qbd-core-p2-autodraft/g-03-framework.txt); the real manifest (docs/kho/manifest.json, 111 files) now passes the class checks, see docs/reports/qbd-core-p2-autodraft/g-28.txt; manifest rebuilt 23/10 from the owner table (393 files, 28 approved); command `kho-fingerprint` (hashes only) and an offline browser page (tools/kho-fingerprint-offline) now exist; head of R&D approval for hash files to leave the machine reported by the project owner 2026-10-31 (written record pending); not closed: it has not been run on the real Kho text and the full payload trap has not been run against those fingerprints. Fallback if that cannot be done: step-03 section 'Closing G-03 against real Kho text'
-    status: unverified
+    progress: closed 2026-12-06 by the project owner on the evidence in docs/reports/qbd-core-p2-autodraft/g-03.txt: all 144 class B and C files of docs/kho/manifest.json have fingerprints (per-file shards outside git; doctor exit 0); the trap ran on every shard (138 inside Drive, 690 blocked, 0 leaked, 414 of 414 controls allowed; 6 in Python through check_egress, 30 blocked, 0 leaked, 3 of 3 controls allowed). Accepted with the limits in the report: two scanned files hashed from OCR text; only verbatim 8-word runs are caught; the written approval of the head of R&D is a form with typed signatures and sections left blank, the approver cannot be verified from it
+    status: pass
 
   - id: G-04
     title: Every value has a source

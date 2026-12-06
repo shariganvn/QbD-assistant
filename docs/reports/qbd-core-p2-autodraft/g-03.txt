@@ -1,7 +1,6 @@
 G-03 evidence against the real Kho manifest - counts only
 Date: 2026-12-06
-Status: EVIDENCE COMPLETE for fingerprints and trap. gates.yaml stays `unverified` until the project owner
-        decides to close it (see "Open").
+Status: PASS, closed 2026-12-06 by the project owner on this evidence, with the limits and open item below.
 
 No file name, text or hash of a Kho file appears in this report. The shards stay outside git.
 
@@ -58,4 +57,4 @@ Limits
 Open
    - Approval record: oral approval 2026-10-31; written form received 2026-12-05, incomplete and with typed
      signatures only (see the step-03 document).
-   - The project owner decides whether to mark G-03 closed given the limits above.
+   - The project owner closed G-03 on 2026-12-06 (stated in chat) knowing the limits above and the incomplete approval form. A properly signed record would strengthen it and is not required for this closure.
