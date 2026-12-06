@@ -34,7 +34,7 @@ def args(tmp_path, **changes):
 
 def snapshot(tmp_path):
     return {
-        str(p.relative_to(tmp_path)): hashlib.sha256(p.read_bytes()).hexdigest()
+        p.relative_to(tmp_path).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in sorted(tmp_path.rglob("*"))
         if p.is_file()
     }

@@ -5,7 +5,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { TABLE_WIDTH_DXA } from "../schemas/layout.mjs";
 import { isDecisionText, isGapText, isMarkedText, markerText } from "../schemas/markers.mjs";
@@ -967,7 +967,7 @@ async function main() {
   process.stdout.write(`OK: ${inputPath} — ${draft.sections.length} sections, all valid.\n`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error) => {
     const code = error instanceof DraftContractError ? error.code : "E_UNKNOWN";
     process.stderr.write(`${code}: ${error.message}\n`);

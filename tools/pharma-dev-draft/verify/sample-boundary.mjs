@@ -22,7 +22,7 @@
 
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { hashToken, tokensOf } from "./reference-tokens.mjs";
 
@@ -84,7 +84,7 @@ export function draftFailures(draft, tokens = loadReferenceTokens()) {
   ];
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [target, ...rest] = process.argv.slice(2);
   if (!target) {
     process.stderr.write("usage: sample-boundary.mjs <draft.json> [--text <extracted-text-file>]\n");

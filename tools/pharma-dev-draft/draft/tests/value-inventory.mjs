@@ -14,6 +14,7 @@
 // holding something other than a marker — a restructuring pass adds no data.
 
 import { readFileSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
 import { isMarkedText } from "../../schemas/markers.mjs";
 import { labelColumnCount } from "../../schemas/table-shape.mjs";
@@ -153,4 +154,4 @@ function main() {
   if (report.lost.length || report.duplicated.length || introducedData.length) process.exitCode = 1;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (import.meta.url === pathToFileURL(process.argv[1]).href) main();
