@@ -25,9 +25,9 @@ Differences found
    "Thuộc tính vi sinh vật". Official titles are now carried as actd_title and ctd_title in the map.
 2. P9 note named only in vitro dissolution; the draft names in vitro and in vivo (bioequivalence). Note extended and
    marked mandatory.
-3. P2.4 (CTD P.2.3), domestic: the SOP marks it "recommended"; the draft table asks for it from NCE and biotech
-   only and leaves the generic column empty, which reads as not required. Left as the SOP has it and recorded in the
-   test fixture (known_differences). OWNER DECISION: keep "recommended" or change to "not required".
+3. P2.4 (CTD P.2.3), domestic: the SOP marked it "recommended"; the draft table asks for it from NCE and biotech
+   only and leaves the generic column empty. Resolved by the owner on 27/10/2026 and confirmed 06/12/2026: not
+   required for the domestic market (see the owner decisions record).
 4. ACTD P 2.1 (development studies) has no counterpart in the map; it applies to NCE and biotech only, so nothing is
    drafted for a generic. The test records this.
 
