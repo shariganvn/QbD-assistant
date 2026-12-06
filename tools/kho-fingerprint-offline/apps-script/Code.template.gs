@@ -20,6 +20,7 @@ const CONFIG = {
   BATCH_SECONDS: 270,
   OCR_LANGUAGE: 'vi',
   MAX_BYTES: 50 * 1024 * 1024, // larger files are not sent to Google's converter: reason too_large
+  LARGE_MAX_BYTES: 1024 * 1024 * 1024, // cap used only by retryLarge(): PDFs are copied inside Drive
   RETRY_REASONS: ['unsupported_type', 'convert_failed', 'zip_limits'], // cleared by reprocess()
   ZIP_MAX_DEPTH: 3,
   ZIP_MAX_MEMBERS: 2000,
@@ -240,6 +241,28 @@ function convertBlob_(blob, tag, tmpFolderId, fileId) {
 
 function convertAndRead_(file, tmpFolderId) {
   return convertBlob_(file.getBlob(), file.getId(), tmpFolderId, file.getId());
+}
+
+function convertByCopy_(file, tmpFolderId) {
+  // For files too big to load into the script: Drive makes the Google Doc itself, so the bytes
+  // never enter script memory. Tried with the OCR language hint, then without.
+  const resource = { name: TMP_PREFIX + file.getId(), mimeType: MIME_DOC, parents: [tmpFolderId] };
+  const attempts = [{ ocrLanguage: CONFIG.OCR_LANGUAGE }, {}];
+  let lastError = null;
+  for (const options of attempts) {
+    let tmpId = null;
+    try {
+      tmpId = Drive.Files.copy(resource, file.getId(), options).id;
+      return DocumentApp.openById(tmpId).getBody().getText();
+    } catch (e) {
+      lastError = e;
+    } finally {
+      if (tmpId) {
+        try { Drive.Files.remove(tmpId); } catch (e) { /* cleanupTemp removes leftovers */ }
+      }
+    }
+  }
+  throw lastError;
 }
 
 // ---- Office files read straight from their XML (no Google conversion) ----
@@ -474,10 +497,14 @@ function fingerprintOne_(row, ctx) {
   let file;
   try { file = DriveApp.getFileById(row.fileId); } catch (e) { return { s: 'skip', r: 'not_found' }; }
   if (file.getName().normalize('NFC') !== row.fileName.normalize('NFC')) return { s: 'skip', r: 'name_differs' };
-  if (file.getSize() > CONFIG.MAX_BYTES) return { s: 'skip', r: 'too_large' };
+  if (file.getSize() > (ctx.large ? CONFIG.LARGE_MAX_BYTES : CONFIG.MAX_BYTES)) {
+    return { s: 'skip', r: 'too_large' };
+  }
   let got;
   try {
-    got = extractText_(file, ctx.folder.getId());
+    got = ctx.large && file.getMimeType() === 'application/pdf'
+      ? { text: convertByCopy_(file, ctx.folder.getId()), how: 'converted' }
+      : extractText_(file, ctx.folder.getId());
   } catch (e) {
     if (e instanceof Fail_ && e.code === 'zip_limits') return { s: 'skip', r: 'zip_limits' };
     return { s: 'skip', r: 'convert_failed' };
@@ -597,6 +624,33 @@ function finalize() {
   replaceFile_(folder, 'fingerprints.json', text);
   Logger.log(report);
   Logger.log('fingerprints.json written, ' + Math.round(text.length / 1024) + ' KB');
+}
+
+function retryLarge() {
+  // Rows skipped as too_large get one more try with LARGE_MAX_BYTES, PDFs converted by a copy made
+  // inside Drive. Logs one line of counts per row, never a name, id or text.
+  const t0 = Date.now();
+  const inputs = loadInputs_();
+  const folder = outFolder_();
+  const ctx = { folder: folder, dryRun: false, large: true };
+  const progress = loadProgress_(folder);
+  const todo = inputs.rows.filter(function (r) {
+    const p = progress[r.fileId];
+    return CONFIG.CLASSES.indexOf(r.group) >= 0 && p && p.s === 'skip' && p.r === 'too_large';
+  });
+  let handled = 0;
+  for (const row of todo) {
+    if (Date.now() - t0 > CONFIG.BATCH_SECONDS * 1000) break;
+    const started = Date.now();
+    progress[row.fileId] = fingerprintOne_(row, ctx);
+    replaceFile_(folder, 'progress.json', JSON.stringify(progress));
+    handled++;
+    const got = progress[row.fileId];
+    Logger.log('large ' + handled + '/' + todo.length + ': ' + (got.s === 'ok' ? 'ok, ' + got.n + ' hashes' : got.r)
+      + ', ' + Math.round((Date.now() - started) / 1000) + ' s');
+  }
+  Logger.log('handled ' + handled + ', left ' + (todo.length - handled));
+  Logger.log(summary_(inputs, progress));
 }
 
 function reprocess() {

@@ -35,7 +35,7 @@ const fileObj = (id) => {
   return {
     getId: () => id, getName: () => f.name, getMimeType: () => f.mime,
     getSize: () => f.size ?? Buffer.byteLength(f.text),
-    getBlob: () => blobOf(f.text, f.zip, f.latin1), setTrashed: (v) => { if (v) trashed.add(id); disk.delete(id); },
+    getBlob: () => { if ((f.size ?? 0) > 100 * 1024 * 1024) throw new Error('file too large to load'); return blobOf(f.text, f.zip, f.latin1); }, setTrashed: (v) => { if (v) trashed.add(id); disk.delete(id); },
   };
 };
 const folders = new Map();
@@ -108,7 +108,7 @@ const context = {
   String, parseInt, ScriptApp: {},
 };
 vm.createContext(context);
-vm.runInContext(code + '\n;globalThis.__api = { shinglesOf_, words_, sha256Hex_, utf8Bytes_, CONFIG, selfTest, runBatch, finalize, pilot, reprocess, inspect, parseManifest_, tableRows_, paragraphs_ };', context);
+vm.runInContext(code + '\n;globalThis.__api = { shinglesOf_, words_, sha256Hex_, utf8Bytes_, CONFIG, selfTest, runBatch, finalize, pilot, reprocess, retryLarge, inspect, parseManifest_, tableRows_, paragraphs_ };', context);
 const api = context.__api;
 Object.assign(api.CONFIG, args.config || {});
 

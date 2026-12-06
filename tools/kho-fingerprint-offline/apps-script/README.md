@@ -68,6 +68,15 @@ không được thấy), và thử chuyển đổi tối đa 3 cách trước kh
    Báo cáo có thêm dòng `methods {...}` cho biết file được đọc bằng cách nào (`xml`, `converted`,
    `zip`, `strings`).
 
+## PDF lớn hơn 50 MB (`too_large`)
+`retryLarge` thử lại các dòng `too_large` với trần `LARGE_MAX_BYTES` (1 GB). PDF được Drive tự sao
+thành Google Docs bằng `Drive.Files.copy`, nên nội dung không qua bộ nhớ của script. Mỗi dòng nhật ký
+chỉ có số đếm (ok/lý do, số hash, số giây). Nếu Google từ chối, dòng đổi thành `convert_failed`.
+
+1. Dán `Code.gs` mới (giữ `CONFIG`). Chạy **selfTest**.
+2. Chạy **retryLarge** (lặp lại nếu còn dòng chưa xử lý), rồi **cleanupTemp**.
+3. Tải lại thư mục `kho-fingerprints` để lấy shard mới.
+
 ## Kiểm thử
 `python -m pytest qbd_core/tests/test_kho_fingerprint_appsscript.py` chạy `Code.gs` trong node với
 Google services giả: so từng hash với bản Python, so từng byte file kết quả, kiểm tra bản chuyển đổi

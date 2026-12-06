@@ -304,6 +304,34 @@ def test_a_file_over_the_limit_is_not_sent_to_the_converter():
     assert got["tmpCreated"] == 0
 
 
+def test_retry_large_converts_a_big_pdf_by_copy_without_loading_it():
+    seeded = {ID["B"]: {"s": "skip", "r": "too_large"}}
+    s = scenario()
+    s["files"][1]["size"] = 300 * 1024 * 1024
+    got = run(**s, steps=["retryLarge"], seedProgress=seeded)
+    progress = json.loads(got["outputs"]["kho-fingerprints"]["progress.json"])
+    assert got["error"] is None
+    assert progress[ID["B"]]["s"] == "ok" and progress[ID["B"]]["h"] == "converted"
+    assert got["converts"] == ["copy"]
+    assert got["tmpCreated"] == got["tmpRemoved"] == 1
+    shard = json.loads(got["outputs"]["kho-fingerprints"][ID["B"] + ".json"])
+    assert shard["shingles"] == sorted(shingles(TEXT_B))
+    assert not any(TEXT_B in line for line in got["logs"])
+
+
+def test_retry_large_leaves_other_skips_and_oversize_files_alone():
+    seeded = {
+        ID["B"]: {"s": "skip", "r": "too_large"},
+        ID["D"]: {"s": "skip", "r": "unsupported_type"},
+    }
+    s = scenario(config={"LARGE_MAX_BYTES": 10})
+    got = run(**s, steps=["retryLarge"], seedProgress=seeded)
+    progress = json.loads(got["outputs"]["kho-fingerprints"]["progress.json"])
+    assert progress[ID["B"]] == {"s": "skip", "r": "too_large"}
+    assert progress[ID["D"]] == {"s": "skip", "r": "unsupported_type"}
+    assert got["tmpCreated"] == 0
+
+
 def test_reprocess_clears_only_the_retryable_skips():
     s = scenario()
     first = run(**s, steps=["runBatch"])
