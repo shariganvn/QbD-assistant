@@ -1,6 +1,7 @@
 G-03 evidence against the real Kho manifest - counts only
 Date: 2026-12-06
-Status: UNVERIFIED (hashes exist for every restricted file; see "Not done" for what is still open)
+Status: EVIDENCE COMPLETE for fingerprints and trap. gates.yaml stays `unverified` until the project owner
+        decides to close it (see "Open").
 
 No file name, text or hash of a Kho file appears in this report. The shards stay outside git.
 
@@ -13,8 +14,6 @@ No file name, text or hash of a Kho file appears in this report. The shards stay
        2 more on this machine from scanned PDFs (OCR by Tesseract 5.4, Vietnamese and English data)
      machine-made shards use the same hash definition and no salt, like the Drive ones
    self test (Drive): passed
-   leak trap inside Drive: 690 payloads blocked, 0 leaked (second run; first run 680)
-   allowed controls: 414 of 414
    combined fingerprint file: refused at 52 MB (over the 45 MB write limit), so per-file shards are used
 
 2. Shards on this machine
@@ -29,21 +28,34 @@ No file name, text or hash of a Kho file appears in this report. The shards stay
    [ok] fingerprints: 144 of 144 restricted entries have fingerprints
    a missing or malformed shard makes the loader return no manifest (fail closed): covered by the shard tests
 
-4. Downloads for this run
-   6 PDFs were downloaded by the owner's permission. 4 were deleted after hashing. The 2 scans are still
-   in a temporary folder outside git (D:\kho-pdf-tmp); removal there is blocked for the assistant, so the
-   owner deletes it. The 6 downloads are no longer in the Downloads folder.
-   Tesseract and PyMuPDF were installed for the OCR (Tesseract machine-wide, PyMuPDF in a temporary venv).
+4. Leak trap
+   a. Inside Drive, on the 138 shards made there: 690 payloads blocked, 0 leaked (second run; first run 680);
+      allowed controls 414 of 414. The project owner accepted this on 2026-12-06 (stated in chat, not signed).
+   b. In Python through the real egress_gate (check_egress, remote destination), on the 6 shards made on
+      this machine, with the manifest loaded from all 144 shards. Payload shapes follow the Drive trap:
+      first 8 words, 60 words from the middle, restricted words between safe lines, upper-cased and NFD
+      variants; 5 payloads per file.
+        4 files with a text layer: 20 payloads, 20 blocked, 0 leaked
+        2 scanned files (text from a fresh OCR run): 10 payloads, 10 blocked, 0 leaked
+        every block carried reason E_RESTRICTED_TEXT (30 of 30)
+        safe control lines: 3 of 3 allowed
+        manifest missing: everything blocked
+      total: 30 payloads, 30 blocked, 0 leaked
 
-Not done
-   - The leak trap was not run on the 6 shards made here. The text of those files is no longer kept, and
-     payloads cannot be built from hashes alone. The Drive-side trap covers the other 138 only.
+5. Downloads and tools
+   The 6 PDFs were downloaded twice by the owner's permission (hashing, then the trap). Downloads folder: no
+   PDF left. The 2 scans are still in a temporary folder outside git (D:\kho-pdf-tmp); removal there is
+   blocked for the assistant, so the owner deletes it.
+   Tesseract was installed machine-wide and PyMuPDF in a temporary venv for the OCR.
+
+Limits
    - OCR text is lower fidelity than a text layer: a verbatim passage from the 2 scanned files may hash
      differently if OCR misread a word. Only runs of 8 words read identically are caught.
-   - The trap was not re-run in Python on real text. The project owner accepted the Drive-side trap as the
-     real-text trap result on 2026-12-06 (stated in chat, not signed).
-   - Approval record: oral approval 2026-10-31; written form received 2026-12-05, incomplete (see the step-03
-     document).
+   - Only verbatim runs of 8 words are caught, not paraphrase.
+   - The Drive-side trap is not repeated in Python for the 138 Drive shards: payloads cannot be built from
+     hashes alone.
 
-Reopen condition: the project owner decides whether G-03 closes with the trap covering 138 of 144 shards,
-or a trap is run on the other 6 (needs the 6 PDFs downloaded again). Nothing else is open.
+Open
+   - Approval record: oral approval 2026-10-31; written form received 2026-12-05, incomplete and with typed
+     signatures only (see the step-03 document).
+   - The project owner decides whether to mark G-03 closed given the limits above.
