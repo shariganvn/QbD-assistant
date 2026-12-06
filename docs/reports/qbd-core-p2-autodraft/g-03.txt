@@ -1,35 +1,49 @@
 G-03 evidence against the real Kho manifest - counts only
 Date: 2026-12-06
-Status: UNVERIFIED (partial evidence; see "Not done")
+Status: UNVERIFIED (hashes exist for every restricted file; see "Not done" for what is still open)
 
 No file name, text or hash of a Kho file appears in this report. The shards stay outside git.
 
-1. Fingerprinting (run inside Drive, where the files stay)
+1. Fingerprinting
    restricted entries in docs/kho/manifest.json (class B 119 + C 25): 144
-   fingerprinted: 142 (136 in the first run; 2 more on a second run that copies PDFs inside Drive;
-     4 more on this machine from PDFs the project owner allowed to be downloaded, text by pdftotext,
-     same hash definition, no salt)
-   not fingerprinted: 2  (PDFs with no text layer; pdftotext gives nothing and no OCR tool is installed)
-   self test: passed
+   fingerprinted: 144
+     136 in the first run inside Drive, where the files stay
+       2 more on a second run inside Drive that copies PDFs into Google Docs
+       4 more on this machine from PDFs the project owner allowed to be downloaded (text by pdftotext)
+       2 more on this machine from scanned PDFs (OCR by Tesseract 5.4, Vietnamese and English data)
+     machine-made shards use the same hash definition and no salt, like the Drive ones
+   self test (Drive): passed
    leak trap inside Drive: 690 payloads blocked, 0 leaked (second run; first run 680)
    allowed controls: 414 of 414
    combined fingerprint file: refused at 52 MB (over the 45 MB write limit), so per-file shards are used
 
-2. Shards on this machine (copied by the project owner's approval of 2026-12-05)
-   shard files: 142 (138 received from Drive plus 4 made here), plus progress file and report file
+2. Shards on this machine
+   shard files: 144 (138 received from Drive under the owner's approval of 2026-12-05, 6 made here),
+     plus progress file and report file (146 files, 74 MB)
    shard ids outside the manifest: 0
 
 3. Loader and doctor on the real manifest and shards
-   command: python -m qbd_core doctor --manifest docs/kho/manifest.json --fingerprints-dir <shards> --allow-missing-fingerprint <the 2 ids>
-   result: exit 0
+   command: python -m qbd_core doctor --manifest docs/kho/manifest.json --fingerprints-dir <shards>
+   result: exit 0, no --allow-missing-fingerprint needed
    [ok] manifest: 393 entries; classes A 249, B 119, C 25, ? 0; 28 may leave
-   [ok] fingerprints: 142 of 144 restricted entries have fingerprints
-   without the 2 ids listed the loader returns no manifest (fail closed): covered by the shard tests
+   [ok] fingerprints: 144 of 144 restricted entries have fingerprints
+   a missing or malformed shard makes the loader return no manifest (fail closed): covered by the shard tests
+
+4. Downloads for this run
+   6 PDFs were downloaded by the owner's permission. 4 were deleted after hashing. The 2 scans are still
+   in a temporary folder outside git (D:\kho-pdf-tmp); removal there is blocked for the assistant, so the
+   owner deletes it. The 6 downloads are no longer in the Downloads folder.
+   Tesseract and PyMuPDF were installed for the OCR (Tesseract machine-wide, PyMuPDF in a temporary venv).
 
 Not done
-   - 2 restricted files have no hashes (scans). Pasted text from them is not caught by the 8-word check; their ids stay blocked as sources. Getting hashes for them needs OCR; otherwise the project owner decides to keep them as allowed-missing with owner and expiry.
-   - 6 PDFs were downloaded for this; the 4 that were hashed are deleted, the 2 scans stay in a temporary folder outside git until OCR is decided.
-   - The trap was not re-run in Python on real text: payloads cannot be built from hashes alone. The Drive-side trap above is the only real-text trap result. The project owner accepted it as the real-text trap result on 2026-12-06 (stated in chat, not signed).
-   - Approval record: oral approval 2026-10-31; written form received 2026-12-05, incomplete (see step-03 document).
+   - The leak trap was not run on the 6 shards made here. The text of those files is no longer kept, and
+     payloads cannot be built from hashes alone. The Drive-side trap covers the other 138 only.
+   - OCR text is lower fidelity than a text layer: a verbatim passage from the 2 scanned files may hash
+     differently if OCR misread a word. Only runs of 8 words read identically are caught.
+   - The trap was not re-run in Python on real text. The project owner accepted the Drive-side trap as the
+     real-text trap result on 2026-12-06 (stated in chat, not signed).
+   - Approval record: oral approval 2026-10-31; written form received 2026-12-05, incomplete (see the step-03
+     document).
 
-Reopen condition: the decision on the 2 files (owner, expiry, class) is recorded. The Drive-side trap is accepted; nothing else is open.
+Reopen condition: the project owner decides whether G-03 closes with the trap covering 138 of 144 shards,
+or a trap is run on the other 6 (needs the 6 PDFs downloaded again). Nothing else is open.
