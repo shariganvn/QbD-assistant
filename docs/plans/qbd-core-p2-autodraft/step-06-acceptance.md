@@ -32,7 +32,7 @@ What the current `accept` report shows about the open items (`g-10-data-requests
 - Two sections per case are marked not applicable for the second strength onward; those are by design.
 
 Plan, in order; each line needs the owner's answer or permission where stated:
-1. Choose the model provider and model for the pipeline (owner decision). Until then appendix C cannot reach 17/17 whatever the knowledge.
+1. Choose the model provider and model for the pipeline (owner decision). Done 06/12/2026: Anthropic, `claude-sonnet-5-5` (docs/decisions/D20261206-model-provider.md); the API key and the `enabled` switch are still the owner's to set. Until then appendix C cannot reach 17/17 whatever the knowledge.
 2. Load real knowledge from class A files only with `kho-load --classes A`: needs the owner's classification table (the Google Sheet exported as xlsx) and permission to download the class A files (249 files; 28 are approved to leave). Output goes outside the git tree.
 3. Run `accept` against those documents into a folder outside git. Per-case reports hold counts only; copy `g-10.txt` and the counts into `docs/reports/qbd-core-p2-autodraft/` and nothing that quotes document text.
 4. Record the CQA confirmation for the chosen sample case (owner), then the head of R&D reviews one case and signs it (A13); the signature is a written record the owner attaches.
