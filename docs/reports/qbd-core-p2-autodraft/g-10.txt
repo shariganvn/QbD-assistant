@@ -18,3 +18,12 @@ documents-unreadable | negative | 4 (4) | yes | 0 | 0 | -
 cases: 16; failed: none
 knowledge: synthetic documents; this shows the pipeline, not real content
 head of R&D sign-off (A13): not recorded here
+
+## Run on class A documents (2026-12-07, counts only)
+input: 249 class A files downloaded, 245 loaded by kho-load, 4 skipped (unsupported_type); documents and per-case reports stay outside git
+accept: 16 cases, failed: none, same bytes twice: yes for all 16
+covered/gap per N case: 3 / 40 (EU case: appendix C open=13, pass=3, review=1; other N cases: na=3, open=10, pass=2, review=2)
+negative cases: exit 3, 2, 2, 2, 4 as expected
+reading: coverage did not change against the synthetic run; most agents have no model provider enabled (ANTHROPIC_API_KEY and enabled=true are the owner's to set), so real documents cannot move the numbers yet
+note: the line "knowledge: synthetic documents" above is fixed text in accept.py and does not describe this run's input
+G-10 stays unverified: no CQA confirmation, no A13 sign-off, appendix C not 17/17
