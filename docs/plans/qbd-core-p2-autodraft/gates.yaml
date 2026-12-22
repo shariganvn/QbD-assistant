@@ -479,3 +479,210 @@ gates:
       report is about and after the calculated results; no summary table read).
     status: pass
 
+  - id: G-26
+    title: The web UI design is approved on a clickable mock-up before it is built
+    invariant: >
+      The mock-up covers the four screens and the motion, uses only synthetic data marked as such, loads nothing from the network, and a signed record names the owner and one real user with their verdict and required changes.
+    boundary_owner: web UI
+    fixture: tools/qbd-ui-mockup/
+    command: >
+      python -m pytest tools/qbd-ui-mockup -q, then npm ci and npm run build in that folder
+    expected: >
+      exit 0 (no external address in our sources, network requests forbidden by policy, synthetic marker on every screen, type check and build pass) and the signed record is attached
+    negative_cases:
+      - a mock-up with an external address fails
+      - no signed record leaves the gate unverified
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-26.txt
+    owner_step: "08"
+    status: unverified
+
+  - id: G-27
+    title: One row per topic and no build overwrites another
+    invariant: >
+      Builds with the same intake digest appear as versions of one topic, newest first; a new build leaves every earlier version's files with the same SHA-256.
+    boundary_owner: web page
+    fixture: synthetic run folders built in the test
+    command: >
+      python -m pytest qbd_core/tests/test_web_topics.py -q
+    expected: >
+      exit 0
+    negative_cases:
+      - a different form or market is a different topic
+      - a broken or unfinished run folder is shown as failed, not hidden and not counted as a version
+      - a failed build leaves earlier versions unchanged
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-27.txt
+    owner_step: "09"
+    status: unverified
+
+  - id: G-28
+    title: The reading view shows every section with its true status
+    invariant: >
+      Each section of draft.json appears once with its status; a gap never shows content; the page loads nothing from the network, runs only scripts allowed by hash and escapes all text from documents.
+    boundary_owner: web page
+    fixture: synthetic draft.json including markup in text
+    command: >
+      python -m pytest qbd_core/tests/test_web_reading.py -q
+    expected: >
+      exit 0
+    negative_cases:
+      - text containing a script tag is shown as text
+      - a missing or unreadable draft.json shows an error, not an empty success
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-28.txt
+    owner_step: "09"
+    status: unverified
+
+  - id: G-29
+    title: Motion runs on tab changes and respects reduced motion
+    invariant: >
+      A change of menu item or in-page tab animates for 150 to 250 ms; with prefers-reduced-motion there is no animation; without browser support the change still happens.
+    boundary_owner: web page
+    fixture: the served style sheet and script
+    command: >
+      python -m pytest qbd_core/tests/test_web_motion.py -q plus a recorded check in a real browser
+    expected: >
+      exit 0 and the browser record
+    negative_cases:
+      - with reduced motion on there is no animation
+      - with scripting blocked the page says it needs scripting instead of staying blank
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-29.txt
+    owner_step: "09"
+    status: unverified
+
+  - id: G-30
+    title: Every section has guidance and unapproved guidance says so
+    invariant: >
+      Each section id in the outline has a title, the data to supply and the supplying department; an entry without a named approver and date is shown as unconfirmed.
+    boundary_owner: config + web page
+    fixture: the guidance file
+    command: >
+      python -m pytest qbd_core/tests/test_web_guidance.py -q
+    expected: >
+      exit 0; no section missing, no extra id
+    negative_cases:
+      - a removed entry fails
+      - an entry with an approver but no date is unconfirmed
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-30.txt
+    owner_step: "09"
+    status: unverified
+
+  - id: G-31
+    title: An upload is refused unless it can be read safely
+    invariant: >
+      Only .docx, .pdf and .xlsx within a size limit are accepted, by content and not by name; the file is stored under a name the server chooses inside the work folder; a failed read adds nothing.
+    boundary_owner: web page + evidence
+    fixture: small valid and hostile files built in the test
+    command: >
+      python -m pytest qbd_core/tests/test_web_upload.py -q
+    expected: >
+      exit 0; each refusal has a fixed code
+    negative_cases:
+      - path characters in the file name
+      - wrong content behind a right extension
+      - oversized file or archive that expands too far
+      - broken file
+      - missing form token or session
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-31.txt
+    owner_step: "10"
+    status: unverified
+
+  - id: G-32
+    title: Nothing from an uploaded file leaves the machine
+    invariant: >
+      Text from an uploaded file appears in no payload to a remote destination.
+    boundary_owner: egress_gate
+    fixture: a trap phrase in an uploaded file with a recording remote provider
+    command: >
+      python -m pytest qbd_core/tests/test_web_upload_egress.py -q
+    expected: >
+      exit 0; 0 leaks
+    negative_cases:
+      - missing or unreadable classification blocks the whole send
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-32.txt
+    owner_step: "10"
+    status: unverified
+
+  - id: G-33
+    title: A rebuild from the same inputs gives the same bytes
+    invariant: >
+      Two builds from the same intake, confirmation, date and files give equal draft.json and quality report hashes, and each value from an uploaded file names that file.
+    boundary_owner: dossier_drafting
+    fixture: synthetic upload set
+    command: >
+      python -m pytest qbd_core/tests/test_web_rebuild.py -q
+    expected: >
+      exit 0
+    negative_cases:
+      - a removed file removes its values
+      - a failed rebuild leaves the previous version unchanged
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-33.txt
+    owner_step: "10"
+    status: unverified
+
+  - id: G-34
+    title: The OCR tool is known and pinned before use
+    invariant: >
+      The Tesseract version and the Vietnamese data file hash are recorded, with arguments, output, exit codes and no network use; another version or a missing data file refuses OCR.
+    boundary_owner: discovery
+    fixture: a generated scanned page
+    command: >
+      python -m pytest qbd_core/tests/test_ocr_tool.py -q
+    expected: >
+      exit 0 and the written findings
+    negative_cases:
+      - tool missing
+      - data file missing
+      - tool exits non-zero
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-34.txt
+    owner_step: "11"
+    status: unverified
+
+  - id: G-35
+    title: OCR text is not evidence until a person confirms it
+    invariant: >
+      No value from OCR text enters a draft before a named person confirms that page; a changed file voids the confirmation.
+    boundary_owner: evidence + web page
+    fixture: a generated scanned page
+    command: >
+      python -m pytest qbd_core/tests/test_web_ocr.py -q
+    expected: >
+      exit 0
+    negative_cases:
+      - unconfirmed page stays a gap
+      - empty OCR result is an error, not an empty document
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-35.txt
+    owner_step: "11"
+    status: unverified
+
+  - id: G-36
+    title: Comments belong to one section of one version and never enter the draft
+    invariant: >
+      A comment records author, time, section and version; it changes no byte of draft, quality report or HTML.
+    boundary_owner: web page
+    fixture: two accounts and two versions
+    command: >
+      python -m pytest qbd_core/tests/test_web_comments.py -q
+    expected: >
+      exit 0; hashes unchanged
+    negative_cases:
+      - unsigned request refused
+      - unknown section or version refused
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-36.txt
+    owner_step: "12"
+    status: unverified
+
+  - id: G-37
+    title: Only the head signs, and a signature stays with the bytes it saw
+    invariant: >
+      A13 is recorded only for the head role on a finished version with its file hashes; a later version is unsigned and the signed one is unchanged.
+    boundary_owner: web page
+    fixture: two accounts and two versions
+    command: >
+      python -m pytest qbd_core/tests/test_web_approval.py -q
+    expected: >
+      exit 0
+    negative_cases:
+      - researcher refused
+      - changed file after signing shows as not matching
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-37.txt
+    owner_step: "12"
+    status: unverified

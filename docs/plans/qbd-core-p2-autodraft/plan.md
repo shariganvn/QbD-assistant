@@ -35,11 +35,19 @@ Architecture: `docs/architecture/ADR-qbd-core-module-boundaries.md`.
 | 05 Quality and render | step-05-quality-render.md | [ ] |
 | 06 Acceptance | step-06-acceptance.md | [ ] (accept command done; sign-off pending) |
 | 07 Experimental data intake | step-07-experimental-data-intake.md | slices 1-5 done (G-13 to G-15, G-17 to G-25); consumers open |
+| 08 Web UI prototype | step-08-ui-prototype.md | [ ] |
+| 09 Topic list and reading view | step-09-ui-read-view.md | [ ] |
+| 10 Upload and rebuild | step-10-ui-upload.md | [ ] |
+| 11 Scanned documents (OCR) | step-11-ui-ocr.md | [ ] |
+| 12 Comments and approval | step-12-ui-review.md | [ ] |
 
 Dependencies: 01 after 00; 02 and 03 after 01; 04 after 02 and 03; 05 after 04; 06 after 05.
+Web UI (agreed 2026-12-22): 08 can start now; 09 after G-26; 10 after 09; 11 after 10; 12 after 09. These
+steps do not wait for G-08, G-10 or G-16, which stay unverified.
 Parallel, non-blocking: confirmation of the A5 refinement by the head of R&D (blocks only freezing the
 dependency graph in 04); classification of unclassified and group C Kho files (blocks the manifest in 03).
 
 ## Exit acceptance
 
 G-10 passes on the full acceptance case set, with human sign-off recorded for one case.
+The web UI additionally needs G-26 to G-37.
