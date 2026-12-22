@@ -18,6 +18,13 @@
         "nhai, ngậm, đặt dưới lưỡi: thời gian rã hoặc tan, cảm quan",
         "đặt âm đạo: thời gian rã, vi sinh"
       ],
+      "specific_forms": {
+        "sủi bọt: thời gian rã/sủi, độ ẩm": ["F02"],
+        "phân tán trong miệng: thời gian rã trong miệng, độ mài mòn": ["F03"],
+        "phân tán trong nước: độ phân tán": ["F04"],
+        "nhai, ngậm, đặt dưới lưỡi: thời gian rã hoặc tan, cảm quan": ["F05", "F06", "F07"],
+        "đặt âm đạo: thời gian rã, vi sinh": ["F08"]
+      },
       "equivalence_note": "ICH M9 và M13A theo tên dành cho dạng uống giải phóng tức thời; phải kiểm tra phạm vi từng dạng (ngậm, dưới lưỡi, âm đạo) và xin xác nhận hướng chứng minh tương đương",
       "id": "N1",
       "cqa_status": "candidate_unconfirmed"
@@ -36,6 +43,10 @@
         "tan trong ruột: khả năng chống dịch vị và hòa tan trong môi trường đệm",
         "vi hạt: đồng đều hàm lượng vi hạt trong viên"
       ],
+      "specific_forms": {
+        "tan trong ruột: khả năng chống dịch vị và hòa tan trong môi trường đệm": ["F10", "F11"],
+        "vi hạt: đồng đều hàm lượng vi hạt trong viên": ["F11"]
+      },
       "equivalence_note": "Như N1; dạng tan trong ruột hòa tan hai giai đoạn, cần mô tả riêng, SOP không có hướng dẫn chi tiết",
       "id": "N2",
       "cqa_status": "candidate_unconfirmed"
@@ -72,6 +83,9 @@
         "độ rã, độ ẩm và tương tác với vỏ nang",
         "vi hạt tan trong ruột: chống dịch vị"
       ],
+      "specific_forms": {
+        "vi hạt tan trong ruột: chống dịch vị": ["F15"]
+      },
       "equivalence_note": "Công nghệ nén hoặc tạo hạt của Phụ lục B.2 chỉ áp dụng một phần; hòa tan như N1",
       "id": "N4",
       "cqa_status": "candidate_unconfirmed"
@@ -111,6 +125,11 @@
         "ổn định sau khi pha",
         "thời gian sủi (dạng sủi bọt)"
       ],
+      "specific_forms": {
+        "thời gian hoàn nguyên và phân tán/hòa tan khi pha": ["F19", "F20", "F21", "F23", "F24", "F25"],
+        "ổn định sau khi pha": ["F19", "F20", "F21", "F23", "F24", "F25"],
+        "thời gian sủi (dạng sủi bọt)": ["F21"]
+      },
       "equivalence_note": "Hòa tan hoặc chỉ tiêu thay thế, xin xác nhận; Phụ lục B.2 chỉ áp dụng một phần",
       "id": "N6",
       "cqa_status": "candidate_unconfirmed"
@@ -130,6 +149,11 @@
         "khả năng phân tán lại và cỡ hạt (hỗn dịch)",
         "kích thước giọt, ổn định nhũ (nhũ dịch)"
       ],
+      "specific_forms": {
+        "độ nhớt (siro, nhũ dịch, hỗn dịch)": ["F26", "F28", "F29"],
+        "khả năng phân tán lại và cỡ hạt (hỗn dịch)": ["F29"],
+        "kích thước giọt, ổn định nhũ (nhũ dịch)": ["F28"]
+      },
       "equivalence_note": "Không có hòa tan thường quy: ghi rõ không áp dụng hoặc chỉ tiêu thay thế, xin xác nhận; Phụ lục B.2 không áp dụng",
       "id": "N7",
       "cqa_status": "candidate_unconfirmed"
@@ -167,6 +191,10 @@
         "khả năng phân tán lại (hỗn dịch)",
         "ổn định nhũ (nhũ dịch)"
       ],
+      "specific_forms": {
+        "khả năng phân tán lại (hỗn dịch)": ["F37"],
+        "ổn định nhũ (nhũ dịch)": ["F38"]
+      },
       "equivalence_note": "Như N7",
       "id": "N9",
       "cqa_status": "candidate_unconfirmed"

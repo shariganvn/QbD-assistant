@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from qbd_core.modules.dossier_drafting import config
 from qbd_core.modules.dossier_drafting.api import (
     CqaConfirmation,
     CqaNotConfirmed,
@@ -179,3 +180,53 @@ def test_command_line_flow_propose_confirm_run(tmp_path):
     )
     assert wrong.returncode == 5 and "E_CQA_WRONG_INPUT" in wrong.stderr
     assert out.read_bytes() == before
+
+
+BASE_N1 = ("Assay", "Content Uniformity", "Dissolution", "Degradation Products")
+
+
+@pytest.mark.parametrize(
+    ("form", "extra"),
+    [
+        ("Viên nén", []),
+        ("Viên nén sủi bọt", ["sủi bọt"]),
+        ("Viên nén phân tán trong miệng", ["phân tán trong miệng"]),
+        ("Viên nén phân tán trong nước", ["phân tán trong nước"]),
+        ("Viên nén nhai", ["nhai"]),
+        ("Viên nén đặt dưới lưỡi", ["nhai"]),
+        ("Viên nén đặt âm đạo", ["đặt âm đạo"]),
+        ("Viên nén bao phim", []),
+        ("Viên nén bao phim tan trong ruột", ["tan trong ruột"]),
+        ("Viên nén bao phim chứa vi hạt bao tan trong ruột", ["tan trong ruột", "vi hạt"]),
+        ("Viên nang cứng", ["độ rã"]),
+        ("Viên nang cứng chứa vi hạt tan trong ruột", ["độ rã", "vi hạt"]),
+        ("Thuốc cốm uống", []),
+        ("Thuốc bột pha hỗn dịch uống", ["thời gian hoàn nguyên", "ổn định sau khi pha"]),
+        (
+            "Thuốc cốm sủi bọt pha dung dịch uống",
+            ["thời gian hoàn nguyên", "ổn định sau khi pha", "thời gian sủi"],
+        ),
+        ("Siro", ["độ nhớt"]),
+        ("Dung dịch uống", []),
+        ("Hỗn dịch uống", ["độ nhớt", "khả năng phân tán lại"]),
+        ("Nhũ dịch uống", ["độ nhớt", "kích thước giọt"]),
+        ("Dung dịch súc miệng", []),
+        ("Hỗn dịch súc miệng", ["khả năng phân tán lại"]),
+    ],
+)
+def test_candidates_of_a_variant_are_offered_only_for_that_variant(form, extra):
+    i = intake(form=form)
+    group = config.groups()[i.group]
+    proposal = propose_cqa(i)
+    assert proposal.candidates[: len(group["base"])] == tuple(group["base"])
+    specific = proposal.candidates[len(group["base"]) :]
+    assert len(specific) == len(extra)
+    assert all(c.startswith(start) for c, start in zip(specific, extra, strict=True))
+
+
+def test_form_limits_name_real_candidates_and_forms_of_their_group():
+    for group in config.groups().values():
+        in_group = {f["id"] for f in config.forms() if f["group"] == group["id"]}
+        for name, form_ids in group.get("specific_forms", {}).items():
+            assert name in group["specific"]
+            assert form_ids and set(form_ids) <= in_group

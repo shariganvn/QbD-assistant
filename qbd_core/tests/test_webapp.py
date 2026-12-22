@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import http.client
 import json
+import re
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -205,3 +208,11 @@ def test_system_page_is_read_only_and_lists_agents(server):
     text = body.decode()
     assert status == 200 and "Input Validator" in text and "anthropic" in text
     assert call(server, "POST", "/system", {})[0] == 404
+
+
+def test_confirm_page_locks_its_button_with_the_one_script_the_policy_allows(server):
+    _, headers, body = call(server, "POST", "/propose", inputs())
+    (script,) = re.findall(r"<script>(.*?)</script>", body.decode(), re.S)
+    assert "disabled" in script and "Đang dựng" in script
+    digest = base64.b64encode(hashlib.sha256(script.encode("utf-8")).digest()).decode()
+    assert f"script-src 'sha256-{digest}'" in dict(headers)["Content-Security-Policy"]

@@ -9,6 +9,7 @@ changes the draft or unlocks a step.
 from __future__ import annotations
 
 import argparse
+import base64
 import contextlib
 import csv
 import hashlib
@@ -288,6 +289,15 @@ def _raw(fields: dict[str, list[str]]) -> dict[str, object]:
     }
 
 
+# One click only: a second submit would cancel the wait for the first run, not the run itself.
+RUN_SCRIPT = (
+    "var f=document.getElementById('run'),b=f.querySelector('button'),t=b.textContent;"
+    "f.addEventListener('submit',function(){b.disabled=true;b.textContent='Đang dựng…';});"
+    "window.addEventListener('pageshow',function(){b.disabled=false;b.textContent=t;});"
+)
+RUN_SCRIPT_HASH = base64.b64encode(hashlib.sha256(RUN_SCRIPT.encode("utf-8")).digest()).decode()
+
+
 def _propose_page(ctx: Context, me: Session, fields: dict[str, list[str]]) -> tuple[int, bytes]:
     raw = _raw(fields)
     name = _first(fields, "name").strip()[:120]
@@ -319,9 +329,10 @@ def _propose_page(ctx: Context, me: Session, fields: dict[str, list[str]]) -> tu
         f'<h1>Xác nhận CQA</h1><div class="card">{warn}'
         f"<p>Nhóm {escape(proposal.group)}, dạng {escape(values['form'])}. Đây chỉ là ứng viên; "
         f"chỉ CQA do bạn tích mới được dùng, và người xác nhận là {escape(me.name)}.</p>"
-        f'<form method="post" action="/run">{hidden}{boxes}'
+        f'<form id="run" method="post" action="/run">{hidden}{boxes}'
         '<label>Ngày xác nhận</label><input type="date" name="confirmed_on">'
         '<button type="submit">Xác nhận và dựng bản định hướng</button></form></div>'
+        f"<script>{RUN_SCRIPT}</script>"
     )
     return 200, _page("Xác nhận CQA", body, me, ctx.token)
 
@@ -671,12 +682,15 @@ class Handler(BaseHTTPRequestHandler):
         kind: str = "text/html; charset=utf-8",
         extra: dict[str, str] | None = None,
         draft: bool = False,
+        confirm: bool = False,
     ) -> None:
         # The draft page needs its one fixed script, so it runs sandboxed in an opaque origin
         # and cannot read the form token or reach the session.
         policy = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'self'"
         if draft:
             policy += "; script-src 'unsafe-inline'; sandbox allow-scripts"
+        elif confirm:
+            policy += f"; script-src 'sha256-{RUN_SCRIPT_HASH}'"
         self.send_response(status)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
@@ -812,7 +826,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._redirect("/login", {"Set-Cookie": f"{COOKIE}=; Max-Age=0; Path=/"})
         if path == "/propose":
             status, body = _propose_page(ctx, me, fields)
-            return self._send(status, body)
+            return self._send(status, body, confirm=status == 200)
         if path == "/run":
             status, result = _execute(ctx, me, fields)
             if status != 200:

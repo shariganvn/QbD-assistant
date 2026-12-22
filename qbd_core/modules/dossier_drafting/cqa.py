@@ -62,7 +62,10 @@ class ConfirmedCqa(Strict):
 
 def propose_cqa(intake: IntakeResult) -> CqaProposal:
     group = config.groups()[intake.group]
-    candidates = tuple(dict.fromkeys([*group["base"], *group["specific"]]))
+    limits = group.get("specific_forms", {})
+    # A candidate that names one variant is offered only for that variant; the rest, for all forms.
+    specific = [c for c in group["specific"] if intake.form_id in limits.get(c, (intake.form_id,))]
+    candidates = tuple(dict.fromkeys([*group["base"], *specific]))
     digest = intake_digest(intake)
     template = {
         "intake_digest": digest,
