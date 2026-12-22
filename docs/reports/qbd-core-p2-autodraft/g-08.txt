@@ -66,3 +66,9 @@ Full suite: 627 passed, 1 skipped; ruff clean.
 Update 27/10/2026 (later): the owner reports SOP-RD-001 Appendix A amended as proposed in
 docs/decisions/D20261027-sop-rd-001-v02-amendment-text.md; recorded here as v02.1 (the number is the proposed one; the
 owner confirms it). The map source now names it. Remaining for G-08: the issued Phụ lục I, if its numbers differ from the draft.
+
+Update 2026-12-22: check of Thông tư 32/2026/TT-BYT including its annexes (PDF text read from a commune government
+site, not from the official gazette): Phụ lục I is a list of reference guidance and names the ASEAN ACTD and ACTR; Điều 27
+khoản 1 applies Part II of the ACTD. No Vietnamese ACTD annex with P.2 subsection numbering was found in that file or in
+Thông tư 12/2025/TT-BYT (main text). So the "issued Phụ lục I" this report waits for may not exist. Owner decision open:
+close G-08 against the ASEAN ACTD Part II (not yet compared here), or keep waiting. Gate status unchanged (unverified).

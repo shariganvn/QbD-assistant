@@ -130,7 +130,7 @@ def summary_text(reports: list[dict[str, Any]]) -> str:
         )
     failed = [r["id"] for r in reports if not _ok(r)]
     lines.append(f"cases: {len(reports)}; failed: {', '.join(failed) or 'none'}")
-    lines.append("knowledge: synthetic documents; this shows the pipeline, not real content")
+    lines.append("knowledge: the documents file named in the cases; no model provider is called")
     lines.append("head of R&D sign-off (A13): not recorded here")
     return "\n".join(lines) + "\n"
 

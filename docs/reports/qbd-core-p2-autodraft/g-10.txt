@@ -24,6 +24,6 @@ input: 249 class A files downloaded, 245 loaded by kho-load, 4 skipped (unsuppor
 accept: 16 cases, failed: none, same bytes twice: yes for all 16
 covered/gap per N case: 3 / 40 (EU case: appendix C open=13, pass=3, review=1; other N cases: na=3, open=10, pass=2, review=2)
 negative cases: exit 3, 2, 2, 2, 4 as expected
-reading: coverage did not change against the synthetic run; most agents have no model provider enabled (ANTHROPIC_API_KEY and enabled=true are the owner's to set), so real documents cannot move the numbers yet
-note: the line "knowledge: synthetic documents" above is fixed text in accept.py and does not describe this run's input
+reading: coverage did not change against the synthetic run; accept never calls a model provider (model=None in accept.py), so enabling one would not change these numbers; only `run --provider` uses a model
+note: the line "knowledge: synthetic documents" above was fixed text in accept.py and did not describe this run's input; the text was corrected on 2026-12-22
 G-10 stays unverified: no CQA confirmation, no A13 sign-off, appendix C not 17/17
