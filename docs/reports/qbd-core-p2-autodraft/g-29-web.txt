@@ -1,0 +1,13 @@
+Gate G-29 - motion on tab changes, off under reduced motion
+Date: 2026-12-23. Base commit: 33e1269 plus the uncommitted step 09 changes.
+
+$ python -m pytest qbd_core/tests/test_web_motion.py -q
+...                                                                      [100%]
+3 passed in 0.01s
+exit: 0
+
+Browser record (Chromium), computed styles of main, .tabmark, .navmark:
+- normal: main animation "enter" (0.2s); tab and menu markers transition transform/width/height 0.2s
+- prefers-reduced-motion: animation none, transition-property none, duration 0s on all three
+- scripting blocked: the page shows "Trang này cần bật JavaScript."
+Not judged by eye by a person.

@@ -1,0 +1,13 @@
+Gate G-28 - reading view shows every section with its true status
+Date: 2026-12-23. Base commit: 33e1269 plus the uncommitted step 09 changes.
+
+$ python -m pytest qbd_core/tests/test_web_reading.py qbd_core/tests/test_web_api.py -q
+..........................                                               [100%]
+37 passed in 30.63s
+exit: 0
+
+Browser record (Chromium, test server on synthetic documents):
+- markup put into a section of draft.json was shown as text; no img or script element was created; nothing ran
+- no request left 127.0.0.1; no console error on sign-in, topic list, reading view, quality and signing tabs
+- after the draft changed, the recorded A13 signature was shown as not matching
+- signing works; a tab still naming another person is refused; a removed session returns to sign-in

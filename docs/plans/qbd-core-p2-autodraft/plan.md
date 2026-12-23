@@ -42,7 +42,8 @@ Architecture: `docs/architecture/ADR-qbd-core-module-boundaries.md`.
 | 12 Comments and approval | step-12-ui-review.md | [ ] |
 
 Dependencies: 01 after 00; 02 and 03 after 01; 04 after 02 and 03; 05 after 04; 06 after 05.
-Web UI (agreed 2026-12-22): 08 can start now; 09 after G-26; 10 after 09; 11 after 10; 12 after 09. These
+Web UI (agreed 2026-12-22): 08 can start now; 09 after G-26 (started 2026-12-23 at the owner's request while
+G-26 is still unverified); 10 after 09; 11 after 10; 12 after 09. These
 steps do not wait for G-08, G-10 or G-16, which stay unverified.
 Parallel, non-blocking: confirmation of the A5 refinement by the head of R&D (blocks only freezing the
 dependency graph in 04); classification of unclassified and group C Kho files (blocks the manifest in 03).

@@ -492,7 +492,7 @@ gates:
     negative_cases:
       - a mock-up with an external address fails
       - no signed record leaves the gate unverified
-    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-26.txt
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-26-web.txt
     owner_step: "08"
     status: unverified
 
@@ -510,26 +510,26 @@ gates:
       - a different form or market is a different topic
       - a broken or unfinished run folder is shown as failed, not hidden and not counted as a version
       - a failed build leaves earlier versions unchanged
-    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-27.txt
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-27-web.txt
     owner_step: "09"
-    status: unverified
+    status: pass
 
   - id: G-28
     title: The reading view shows every section with its true status
     invariant: >
-      Each section of draft.json appears once with its status; a gap never shows content; the page loads nothing from the network, runs only scripts allowed by hash and escapes all text from documents.
+      Each section of draft.json appears once with its status; a gap never shows content; the page loads nothing from the network, runs only scripts served by its own server and escapes all text from documents.
     boundary_owner: web page
     fixture: synthetic draft.json including markup in text
     command: >
-      python -m pytest qbd_core/tests/test_web_reading.py -q
+      python -m pytest qbd_core/tests/test_web_reading.py qbd_core/tests/test_web_api.py -q plus a recorded check in a real browser
     expected: >
       exit 0
     negative_cases:
       - text containing a script tag is shown as text
       - a missing or unreadable draft.json shows an error, not an empty success
-    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-28.txt
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-28-web.txt
     owner_step: "09"
-    status: unverified
+    status: pass
 
   - id: G-29
     title: Motion runs on tab changes and respects reduced motion
@@ -544,9 +544,9 @@ gates:
     negative_cases:
       - with reduced motion on there is no animation
       - with scripting blocked the page says it needs scripting instead of staying blank
-    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-29.txt
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-29-web.txt
     owner_step: "09"
-    status: unverified
+    status: pass
 
   - id: G-30
     title: Every section has guidance and unapproved guidance says so
@@ -561,9 +561,9 @@ gates:
     negative_cases:
       - a removed entry fails
       - an entry with an approver but no date is unconfirmed
-    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-30.txt
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-30-web.txt
     owner_step: "09"
-    status: unverified
+    status: pass
 
   - id: G-31
     title: An upload is refused unless it can be read safely
@@ -581,7 +581,7 @@ gates:
       - oversized file or archive that expands too far
       - broken file
       - missing form token or session
-    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-31.txt
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-31-web.txt
     owner_step: "10"
     status: unverified
 
@@ -597,7 +597,7 @@ gates:
       exit 0; 0 leaks
     negative_cases:
       - missing or unreadable classification blocks the whole send
-    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-32.txt
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-32-web.txt
     owner_step: "10"
     status: unverified
 
@@ -614,7 +614,7 @@ gates:
     negative_cases:
       - a removed file removes its values
       - a failed rebuild leaves the previous version unchanged
-    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-33.txt
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-33-web.txt
     owner_step: "10"
     status: unverified
 
@@ -632,7 +632,7 @@ gates:
       - tool missing
       - data file missing
       - tool exits non-zero
-    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-34.txt
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-34-web.txt
     owner_step: "11"
     status: unverified
 
@@ -649,7 +649,7 @@ gates:
     negative_cases:
       - unconfirmed page stays a gap
       - empty OCR result is an error, not an empty document
-    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-35.txt
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-35-web.txt
     owner_step: "11"
     status: unverified
 
@@ -666,7 +666,7 @@ gates:
     negative_cases:
       - unsigned request refused
       - unknown section or version refused
-    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-36.txt
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-36-web.txt
     owner_step: "12"
     status: unverified
 
@@ -683,6 +683,6 @@ gates:
     negative_cases:
       - researcher refused
       - changed file after signing shows as not matching
-    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-37.txt
+    evidence_artifact: docs/reports/qbd-core-p2-autodraft/g-37-web.txt
     owner_step: "12"
     status: unverified

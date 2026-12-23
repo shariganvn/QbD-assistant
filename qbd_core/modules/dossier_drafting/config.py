@@ -22,6 +22,12 @@ def _load(name: str) -> dict[str, Any]:
     return json.loads(text)
 
 
+@cache
+def guidance() -> dict[str, dict[str, str]]:
+    """What to supply for each leaf section, and who supplies it."""
+    return _load("guidance.json")["sections"]
+
+
 def normalise(text: str) -> str:
     return " ".join(unicodedata.normalize("NFC", text).casefold().split())
 

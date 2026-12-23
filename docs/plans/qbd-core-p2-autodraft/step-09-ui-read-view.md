@@ -1,7 +1,7 @@
 ---
 title: "Step 09 - Topic list and reading view"
 workstream: qbd-core-p2-autodraft
-status: pending
+status: in-progress
 ---
 
 # Step 09 - Topic list and reading view
@@ -28,6 +28,14 @@ Plan: plan.md. Gates: gates.yaml. Scope: docs/decisions/D20261021-qbd-core-p2-au
 
 ## Done when
 G-27, G-28, G-29 and G-30 pass.
+
+## State on 2026-12-23
+- G-27 to G-30 pass (docs/reports/qbd-core-p2-autodraft/g-27-web.txt to g-30-web.txt).
+- Started at the owner's request before G-26: changes from a real user's review are still to come.
+- Source in `tools/qbd-web/`, built into `qbd_core/webui/`, served under `/app/`. The old pages stay
+  at `/` until the new ones have been tried.
+- Independent review done and its findings fixed (docs/reports/qbd-core-p2-autodraft/review-web-step09.md).
+- Open: whether to commit the built files; faults that predate this change, listed in the review.
 
 ## Risks and rollback
 Each slice lands as its own commits; reverting them restores the previous state. Nothing is published on any failed check.

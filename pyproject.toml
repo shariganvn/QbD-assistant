@@ -17,6 +17,7 @@ include = ["qbd_core*"]
 
 [tool.setuptools.package-data]
 "*" = ["*.json", "*.md"]
+qbd_core = ["webui/index.html", "webui/assets/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["qbd_core"]

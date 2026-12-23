@@ -1,0 +1,9 @@
+Gate G-30 - every section has guidance; unapproved says so
+Date: 2026-12-23. Base commit: 33e1269 plus the uncommitted step 09 changes.
+
+$ python -m pytest qbd_core/tests/test_web_guidance.py -q
+.......                                                                  [100%]
+7 passed in 1.27s
+exit: 0
+
+All 43 entries are drafts by the assistant: none has a named approver yet.

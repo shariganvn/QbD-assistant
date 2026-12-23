@@ -29,7 +29,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlsplit
 
-from qbd_core import run
+from qbd_core import run, webdata
 from qbd_core.modules.accounts.api import AccountError, User, UserStore, clean_name
 from qbd_core.modules.dossier_drafting.api import (
     IntakeRejected,
@@ -43,6 +43,7 @@ from qbd_core.modules.provider_access.api import HTTP_PROVIDERS, load_config
 from qbd_core.modules.rendering.api import DEFAULT_NAME
 from qbd_core.publish import PublishFailed, publish_all
 from qbd_core.users import EXIT_ACCOUNTS
+from qbd_core.webdata import RUN_ID, a13_records, fingerprints, load_json
 
 EXIT_SERVE = 16
 
@@ -51,8 +52,12 @@ SESSION_SECONDS = 8 * 3600
 LOCK_AFTER, LOCK_SECONDS = 5, 60
 MAX_LOGINS, MAX_FAILURES, MAX_KEY = 4, 1000, 64
 COOKIE = "qbd_session"
-RUN_ID = re.compile(r"^\d{8}T\d{6}(-\d{1,3})?$")
-A13_FILE = re.compile(r"^a13-record-(\d+)\.json$")
+NO_COOKIE = f"{COOKIE}=; Max-Age=0; Path=/"
+A13_REFUSED = {
+    403: "Chỉ Trưởng bộ phận R&D ký được.",
+    409: "Không ký: bản này đã đổi, hỏng hoặc chưa đủ điều kiện. Tải lại để xem.",
+    422: "Đã có chữ ký: cần ghi chú cho lần ký mới.",
+}
 MARKETS = (("eu", "EU"), ("domestic", "Trong nước"), ("both", "Cả hai"))
 ROLE_TEXT = {"researcher": "Nghiên cứu viên", "head": "Trưởng bộ phận R&D"}
 LABEL = "Bản định hướng nội bộ, chưa FD duyệt. Trưởng bộ phận R&D duyệt cuối (A13) ngoài hệ thống."
@@ -100,6 +105,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 """
 
 
+def _cookie(sid: str) -> str:
+    return f"{COOKIE}={sid}; HttpOnly; SameSite=Strict; Path=/"
+
+
 @dataclass(frozen=True)
 class Session:
     name: str
@@ -142,6 +151,30 @@ def _hidden(token: str, **fields: str) -> str:
     )
 
 
+UI_DIR = Path(__file__).resolve().parent / "webui"
+UI_TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+}
+UI_POLICY = (
+    "default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; "
+    "connect-src 'self'; img-src data:; form-action 'self'; base-uri 'none'; "
+    "frame-ancestors 'none'"
+)
+
+
+def load_ui(root: Path) -> dict[str, tuple[bytes, str]]:
+    """The built front end, read once. Only these exact names can ever be served."""
+    if not root.is_dir():
+        return {}
+    return {
+        path.relative_to(root).as_posix(): (path.read_bytes(), UI_TYPES[path.suffix])
+        for path in root.rglob("*")
+        if path.is_file() and path.suffix in UI_TYPES
+    }
+
+
 class Context:
     """What one server instance is configured with."""
 
@@ -158,6 +191,7 @@ class Context:
         self.sessions: dict[str, Session] = {}
         self.failures: dict[str, tuple[int, float]] = {}
         self.session_seconds = SESSION_SECONDS
+        self.ui = load_ui(UI_DIR)
 
     @property
     def hosts(self) -> set[str]:
@@ -397,56 +431,34 @@ def _execute(ctx: Context, me: Session, fields: dict[str, list[str]]) -> tuple[i
         "created_by": me.name,
         "created_at": datetime.now().isoformat(timespec="seconds"),
         "exit": code,
+        "provider": getattr(ctx.args, "provider", None),
     }
     publish_all({folder / "run.json": _dump(record), folder / "project.json": _dump(project)})
     return 200, run_id
 
 
-def _load_json(path: Path) -> dict | None:
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    return data if isinstance(data, dict) else None
-
-
-def _sha256(path: Path) -> str | None:
-    try:
-        return hashlib.sha256(path.read_bytes()).hexdigest()
-    except OSError:
-        return None
-
-
-def _fingerprints(folder: Path) -> dict[str, str | None]:
-    return {
-        "draft_sha256": _sha256(folder / "draft.json"),
-        "quality_sha256": _sha256(folder / "draft.quality.json"),
-        "html_sha256": _sha256(folder / "html" / DEFAULT_NAME),
-    }
-
-
-def _a13_records(folder: Path) -> list[tuple[int, dict]]:
-    found = []
-    for path in folder.glob("a13-record-*.json"):
-        match = A13_FILE.match(path.name)
-        record = _load_json(path) if match else None
-        if match and record is not None:
-            found.append((int(match.group(1)), record))
-    return sorted(found, key=lambda item: item[0])
-
-
-def _sign_a13(ctx: Context, me: Session, run_id: str, fields: dict[str, list[str]]) -> int:
+def _sign_a13(
+    ctx: Context,
+    me: Session,
+    run_id: str,
+    fields: dict[str, list[str]],
+    seen: dict[str, str] | None = None,
+) -> int:
     """Records who signed which bytes. Returns an HTTP status; writes nothing on a refusal."""
     if me.role != "head":
         return 403
     folder = ctx.workdir / run_id
-    record = _load_json(folder / "run.json")
-    prints = _fingerprints(folder)
-    if record is None or record.get("exit") != 0 or None in prints.values():
+    record = load_json(folder / "run.json")
+    if record is None or record.get("exit") != 0:
         return 409
     note = _first(fields, "note").strip()[:500]
     with ctx.sign_lock:
-        earlier = _a13_records(folder)
+        # What is recorded is what was just read, and `seen` is what the signer was shown.
+        build = webdata.read_build(folder)
+        if build is None or (seen is not None and seen != build.hashes):
+            return 409
+        prints = build.hashes
+        earlier = a13_records(folder)
         if earlier and not note:
             return 422
         number = (earlier[-1][0] + 1) if earlier else 1
@@ -467,7 +479,7 @@ def _sign_a13(ctx: Context, me: Session, run_id: str, fields: dict[str, list[str
 
 
 def _a13_block(ctx: Context, me: Session, run_id: str, folder: Path, code: int) -> str:
-    records = _a13_records(folder)
+    records = a13_records(folder)
     body = '<div class="card"><h2>Chữ ký A13 (Trưởng bộ phận R&amp;D)</h2>'
     body += (
         '<p class="muted">Đây là biên bản của người ký, gắn với mã băm của bản nháp. Hệ thống '
@@ -475,7 +487,7 @@ def _a13_block(ctx: Context, me: Session, run_id: str, folder: Path, code: int) 
     )
     if records:
         _, last = records[-1]
-        prints = _fingerprints(folder)
+        prints = fingerprints(folder)
         same = all(last.get(k) == v for k, v in prints.items())
         if same:
             who = escape(str(last.get("signed_by", "?")))
@@ -503,10 +515,10 @@ def _a13_block(ctx: Context, me: Session, run_id: str, folder: Path, code: int) 
 
 def _run_page(ctx: Context, me: Session, run_id: str) -> tuple[int, bytes]:
     folder = ctx.workdir / run_id
-    record = _load_json(folder / "run.json")
+    record = load_json(folder / "run.json")
     if record is None:
         return 404, _page("Không có", "<h1>Không tìm thấy lần chạy</h1>", me, ctx.token)
-    project = _load_json(folder / "project.json") or {}
+    project = load_json(folder / "project.json") or {}
     code = record.get("exit", "?")
     cls = "ok" if code == 0 else "err"
     title = escape(str(project.get("name") or run_id))
@@ -514,7 +526,7 @@ def _run_page(ctx: Context, me: Session, run_id: str) -> tuple[int, bytes]:
     body += f'<p class="{cls}">{escape(str(record.get("message", "")))} (mã {code})</p>'
     log = escape(str(record.get("log", "")).strip())
     body += f"<pre>{log}</pre></div>" if log else "</div>"
-    draft = _load_json(folder / "draft.json")
+    draft = load_json(folder / "draft.json")
     if code == 0 and draft:
         sections = draft["sections"]
         gaps = [s for s in sections if s["status"] == "gap"]
@@ -530,7 +542,7 @@ def _run_page(ctx: Context, me: Session, run_id: str) -> tuple[int, bytes]:
         for s in gaps:
             body += f"<tr><td>{escape(s['id'])}</td><td>{escape(s['gapReason'])}</td></tr>"
         body += "</table></div>"
-    quality = _load_json(folder / "draft.quality.json")
+    quality = load_json(folder / "draft.quality.json")
     if quality:
         rows = run.STATUS_LABEL
         body += '<div class="card"><h2>Danh mục kiểm tra chất lượng</h2><table>'
@@ -546,7 +558,7 @@ def _run_page(ctx: Context, me: Session, run_id: str) -> tuple[int, bytes]:
 
 
 def _finished(ctx: Context, run_id: str) -> bool:
-    record = _load_json(ctx.workdir / run_id / "run.json")
+    record = load_json(ctx.workdir / run_id / "run.json")
     return record is not None and record.get("exit") == 0
 
 
@@ -577,12 +589,12 @@ def _csv_bytes(header: list[str], rows: list[list[object]]) -> bytes:
 def _csv_for(ctx: Context, run_id: str, kind: str) -> bytes | None:
     folder = ctx.workdir / run_id
     if kind == "gaps":
-        draft = _load_json(folder / "draft.json")
+        draft = load_json(folder / "draft.json")
         if draft is None:
             return None
         gaps = [s for s in draft["sections"] if s["status"] == "gap"]
         return _csv_bytes(["Mục", "Lý do"], [[s["id"], s["gapReason"]] for s in gaps])
-    quality = _load_json(folder / "draft.quality.json")
+    quality = load_json(folder / "draft.quality.json")
     if quality is None:
         return None
     return _csv_bytes(
@@ -610,8 +622,8 @@ def _runs_page(ctx: Context, me: Session, only: str | None) -> bytes:
     )
     entries = []
     for run_id in ids:
-        record = _load_json(ctx.workdir / run_id / "run.json") or {"exit": "?", "message": ""}
-        project = _load_json(ctx.workdir / run_id / "project.json") or {}
+        record = load_json(ctx.workdir / run_id / "run.json") or {"exit": "?", "message": ""}
+        project = load_json(ctx.workdir / run_id / "project.json") or {}
         entries.append((run_id, record, project))
     codes = sorted({str(e[1].get("exit", "?")) for e in entries})
     links = '<p class="filters"><a href="/runs">Tất cả</a>' + "".join(
@@ -643,13 +655,8 @@ def _runs_page(ctx: Context, me: Session, only: str | None) -> bytes:
     )
 
 
-def _system_page(ctx: Context, me: Session) -> bytes:
-    agents = "".join(
-        f"<tr><td>{escape(i)}</td><td>{escape(n)}</td><td>{escape(k)}</td><td>{escape(s)}</td>"
-        f"<td>{escape(r)}</td></tr>"
-        for i, n, k, s, r in agent_status_rows()
-    )
-    providers = ""
+def _system_data() -> dict[str, list]:
+    providers = []
     for name in sorted(HTTP_PROVIDERS):
         try:
             config = load_config(name)
@@ -657,7 +664,24 @@ def _system_page(ctx: Context, me: Session) -> bytes:
             models = ", ".join(config.approved_models) or "chưa duyệt model"
         except Exception as error:  # the page only reports; a bad file is shown, not hidden
             state, models = "không đọc được", type(error).__name__
-        providers += f"<tr><td>{escape(name)}</td><td>{state}</td><td>{escape(models)}</td></tr>"
+        providers.append({"name": name, "state": state, "models": models})
+    agents = [
+        {"id": i, "name": n, "kind": k, "state": s, "note": r}
+        for i, n, k, s, r in agent_status_rows()
+    ]
+    return {"providers": providers, "agents": agents}
+
+
+def _system_page(ctx: Context, me: Session) -> bytes:
+    agents = "".join(
+        f"<tr><td>{escape(i)}</td><td>{escape(n)}</td><td>{escape(k)}</td><td>{escape(s)}</td>"
+        f"<td>{escape(r)}</td></tr>"
+        for i, n, k, s, r in agent_status_rows()
+    )
+    providers = "".join(
+        f"<tr><td>{escape(p['name'])}</td><td>{p['state']}</td><td>{escape(p['models'])}</td></tr>"
+        for p in _system_data()["providers"]
+    )
     body = (
         '<h1>Hệ thống</h1><div class="card"><h2>Nhà cung cấp mô hình</h2>'
         '<p class="muted">Chỉ đọc. Bật nhà cung cấp là quyết định của người, sửa '
@@ -683,6 +707,7 @@ class Handler(BaseHTTPRequestHandler):
         extra: dict[str, str] | None = None,
         draft: bool = False,
         confirm: bool = False,
+        ui: bool = False,
     ) -> None:
         # The draft page needs its one fixed script, so it runs sandboxed in an opaque origin
         # and cannot read the form token or reach the session.
@@ -691,6 +716,8 @@ class Handler(BaseHTTPRequestHandler):
             policy += "; script-src 'unsafe-inline'; sandbox allow-scripts"
         elif confirm:
             policy += f"; script-src 'sha256-{RUN_SCRIPT_HASH}'"
+        if ui:
+            policy = UI_POLICY
         self.send_response(status)
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
@@ -704,6 +731,86 @@ class Handler(BaseHTTPRequestHandler):
 
     def _text(self, status: int, text: str) -> None:
         self._send(status, text.encode("utf-8"), "text/plain; charset=utf-8")
+
+    def _json(self, status: int, data: object, extra: dict[str, str] | None = None) -> None:
+        extra = {"Cache-Control": "no-store", **(extra or {})}
+        self._send(status, _dump(data), "application/json; charset=utf-8", extra)
+
+    def _ui(self, path: str) -> None:
+        if not self.ctx.ui:
+            return self._text(404, "not built: run npm ci and npm run build in tools/qbd-web")
+        found = self.ctx.ui.get(path.removeprefix("/app/") or "index.html")
+        if found is None:
+            return self._text(404, "not found")
+        self._send(200, found[0], found[1], ui=True)
+
+    def _api_get(self, path: str) -> None:
+        ctx, me = self.ctx, self._me()
+        if path == "/api/session":
+            user = None
+            if me is not None:
+                user = {"name": me.name, "role": me.role, "roleText": ROLE_TEXT[me.role]}
+            return self._json(200, {"token": ctx.token, "user": user, "label": LABEL})
+        if me is None:
+            return self._json(401, {"error": "Cần đăng nhập."})
+        if path == "/api/topics":
+            return self._json(200, webdata.topics(ctx.workdir))
+        if path == "/api/options":
+            forms = [dict(f) for f in dosage_forms()]
+            return self._json(200, {"forms": forms, "markets": MARKETS})
+        if path == "/api/system":
+            return self._json(200, _system_data())
+        match = re.fullmatch(r"/api/runs/([^/]+)", path)
+        if match and RUN_ID.match(match.group(1)):
+            return self._json(*webdata.run_view(ctx.workdir, match.group(1), me.role))
+        self._json(404, {"error": "Không tìm thấy."})
+
+    def _api_post(self, path: str, fields: dict[str, list[str]]) -> None:
+        ctx = self.ctx
+        if path == "/api/login":
+            sid = ctx.login(_first(fields, "name"), _first(fields, "password"))
+            if sid is None:
+                return self._json(401, {"error": "Sai tên hoặc mật khẩu, hoặc đang bị khóa."})
+            return self._json(200, {}, {"Set-Cookie": _cookie(sid)})
+        me = self._me()
+        if me is None:
+            return self._json(401, {"error": "Cần đăng nhập."})
+        if path == "/api/logout":
+            ctx.logout(self._sid())
+            return self._json(200, {}, {"Set-Cookie": NO_COOKIE})
+        # One cookie serves every tab: refuse an action from a page that still shows someone else.
+        if path == "/api/run" or path.endswith("/a13"):
+            if _first(fields, "as") != me.name:
+                return self._json(409, {"error": "Người đăng nhập đã đổi. Tải lại trang."})
+        if path == "/api/propose":
+            try:
+                intake = validate_intake(_raw(fields))
+            except IntakeRejected as rejected:
+                return self._json(400, {"error": "Từ chối: " + ", ".join(rejected.codes)})
+            proposal = propose_cqa(intake)
+            return self._json(
+                200,
+                {
+                    "group": proposal.group,
+                    "candidates": list(proposal.candidates),
+                    "combination": bool(intake.scope_flags),
+                },
+            )
+        if path == "/api/run":
+            status, result = _execute(ctx, me, fields)
+            if status != 200:
+                return self._json(status, {"error": result})
+            return self._json(200, {"runId": result})
+        match = re.fullmatch(r"/api/runs/([^/]+)/a13", path)
+        if match and RUN_ID.match(match.group(1)):
+            run_id = match.group(1)
+            keys = ("draft_sha256", "quality_sha256", "html_sha256")
+            seen = {k: _first(fields, k) for k in keys}
+            status = _sign_a13(ctx, me, run_id, fields, seen)
+            if status != 303:
+                return self._json(status, {"error": A13_REFUSED.get(status, "Không ghi được.")})
+            return self._json(*webdata.run_view(ctx.workdir, run_id, me.role))
+        self._json(404, {"error": "Không tìm thấy."})
 
     def _redirect(self, where: str, extra: dict[str, str] | None = None) -> None:
         self.send_response(303)
@@ -746,6 +853,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._text(403, "host not allowed")
         parts = urlsplit(self.path)
         path, ctx = parts.path, self.ctx
+        if path.startswith("/api/"):
+            return self._api_get(path)
+        if path == "/app":
+            return self._redirect("/app/")
+        if path.startswith("/app/"):
+            return self._ui(path)
         if path == "/login":
             return self._send(200, _login_page(ctx))
         me = self._me()
@@ -810,20 +923,21 @@ class Handler(BaseHTTPRequestHandler):
         if fields is None:
             return
         path, ctx = urlsplit(self.path).path, self.ctx
+        if path.startswith("/api/"):
+            return self._api_post(path, fields)
         if path == "/login":
             sid = ctx.login(_first(fields, "name"), _first(fields, "password"))
             if sid is None:
                 return self._send(
                     401, _login_page(ctx, "Sai tên hoặc mật khẩu, hoặc đang bị khóa.")
                 )
-            cookie = f"{COOKIE}={sid}; HttpOnly; SameSite=Strict; Path=/"
-            return self._redirect("/", {"Set-Cookie": cookie})
+            return self._redirect("/", {"Set-Cookie": _cookie(sid)})
         me = self._me()
         if me is None:
             return self._text(401, "sign in first")
         if path == "/logout":
             ctx.logout(self._sid())
-            return self._redirect("/login", {"Set-Cookie": f"{COOKIE}=; Max-Age=0; Path=/"})
+            return self._redirect("/login", {"Set-Cookie": NO_COOKIE})
         if path == "/propose":
             status, body = _propose_page(ctx, me, fields)
             return self._send(status, body, confirm=status == 200)

@@ -19,6 +19,9 @@ from qbd_core.modules.dossier_drafting.config import (
     section_map,
     section_map_verified,
 )
+from qbd_core.modules.dossier_drafting.config import (
+    guidance as section_guidance,
+)
 from qbd_core.modules.dossier_drafting.cqa import (
     ConfirmedCqa,
     CqaConfirmation,
@@ -48,6 +51,7 @@ from qbd_core.modules.dossier_drafting.subdivision import verify as verify_subdi
 
 __all__ = [
     "SUBDIVISION_TAG",
+    "section_guidance",
     "agent_status_rows",
     "dosage_forms",
     "subdivision_files",

@@ -1,0 +1,263 @@
+{
+  "note": "Bản nháp do trợ lý soạn, chưa người chuyên môn xác nhận. Xác nhận bằng cách điền approved_by và approved_on (YYYY-MM-DD).",
+  "sections": {
+    "P.2.1.1.1": {
+      "supply": "Hồ sơ dược chất: tên, cấu trúc, độ tan theo pH, pKa, log P, đa hình, COA của nhà cung cấp.",
+      "department": "Phát triển công thức",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.1.1.2": {
+      "supply": "Tài liệu về độ thấm, phân loại BCS, sinh khả dụng của dược chất, kèm nguồn trích dẫn.",
+      "department": "Phát triển công thức",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.1.1.3": {
+      "supply": "Bảng đánh giá rủi ro ban đầu: thuộc tính dược chất nào ảnh hưởng CQA nào, lý do xếp mức.",
+      "department": "Phát triển công thức",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.1.1.4": {
+      "supply": "Bảng rủi ro cập nhật sau nghiên cứu, kèm số liệu làm thay đổi mức rủi ro.",
+      "department": "Phát triển công thức",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.1.2.1": {
+      "supply": "COA và tài liệu kỹ thuật của từng tá dược: chức năng, đặc tính lý hóa, tiêu chuẩn áp dụng.",
+      "department": "Phát triển công thức",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.1.2.2": {
+      "supply": "Báo cáo tương hợp dược chất – tá dược: điều kiện thử, tạp chất phát sinh, kết luận.",
+      "department": "Phân tích (QC/AR&D)",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.1.2.3": {
+      "supply": "Lý do chọn grade từng tá dược: số liệu so sánh các grade hoặc tài liệu nhà sản xuất.",
+      "department": "Phát triển công thức",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.1.1": {
+      "supply": "Kết quả khảo sát thuốc đối chiếu: số lô, hạn dùng, thành phần công bố, kích thước, độ cứng, hòa tan.",
+      "department": "Phân tích (QC/AR&D)",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.1.2.1": {
+      "supply": "Bảng QTPP: chỉ tiêu, mục tiêu và lý do cho từng chỉ tiêu.",
+      "department": "Phát triển công thức",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.1.2.2": {
+      "supply": "Danh sách CQA đã xác nhận, lý do trọng yếu và cách kiểm soát từng CQA.",
+      "department": "Phát triển công thức",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.1.3.1": {
+      "supply": "Lý do chọn phương pháp pha chế: thử nghiệm so sánh hoặc tài liệu về dược chất và liều.",
+      "department": "Phát triển công thức",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.1.3.2": {
+      "supply": "Bảng đánh giá rủi ro ban đầu của biến công thức đối với CQA.",
+      "department": "Phát triển công thức",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.1.3.3": {
+      "supply": "Tổng quan các nghiên cứu công thức: mục tiêu, thiết kế, mẻ đã làm.",
+      "department": "Phát triển công thức",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.1.3.3.1": {
+      "supply": "Báo cáo thử nghiệm thứ nhất: công thức từng mẻ, điều kiện, kết quả, kết luận.",
+      "department": "Phát triển công thức",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.1.3.3.2": {
+      "supply": "Báo cáo thử nghiệm thứ hai: công thức từng mẻ, điều kiện, kết quả, kết luận.",
+      "department": "Phát triển công thức",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.1.3.4": {
+      "supply": "Bảng rủi ro cập nhật của biến công thức, kèm số liệu từ các nghiên cứu.",
+      "department": "Phát triển công thức",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.1.4": {
+      "supply": "Công thức cuối đã chốt: thành phần, hàm lượng mỗi viên, chức năng, tiêu chuẩn.",
+      "department": "Phát triển công thức",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.2": {
+      "supply": "Lượng dùng dư (nếu có) và số liệu chứng minh; nếu không dùng thì ghi rõ.",
+      "department": "Phát triển công thức",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.3.1.1": {
+      "supply": "Số liệu độ tan bão hòa theo môi trường và phép tính điều kiện sink.",
+      "department": "Phân tích (QC/AR&D)",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.3.1.2": {
+      "supply": "Báo cáo chọn phương pháp hòa tan: môi trường, thể tích, tốc độ, điểm lấy mẫu.",
+      "department": "Phân tích (QC/AR&D)",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.3.1.3": {
+      "supply": "Số liệu chứng minh phương pháp phân biệt được thay đổi công thức hoặc quy trình.",
+      "department": "Phân tích (QC/AR&D)",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.3.2": {
+      "supply": "Hồ sơ hòa tan so sánh với thuốc đối chiếu ở các môi trường, từng viên, kèm f2.",
+      "department": "Phân tích (QC/AR&D)",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.3.3.1": {
+      "supply": "Số liệu tạp chất của viên và thuốc đối chiếu, gồm cả lão hóa cấp tốc.",
+      "department": "Phân tích (QC/AR&D)",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.3.3.2": {
+      "supply": "Kết quả đặc tính lý hóa của viên hàm lượng này: khối lượng, độ cứng, rã, độ đồng đều.",
+      "department": "Phân tích (QC/AR&D)",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.3.3.3": {
+      "supply": "Kết quả đặc tính lý hóa của viên hàm lượng còn lại (nếu có).",
+      "department": "Phân tích (QC/AR&D)",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.3.4": {
+      "supply": "Cơ sở của phép thử tách vạch: tiêu chí áp dụng và thiết kế thử.",
+      "department": "Phân tích (QC/AR&D)",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.3.4.1": {
+      "supply": "Kết quả thử tách vạch của hàm lượng này: khối lượng và hàm lượng từng nửa viên.",
+      "department": "Phân tích (QC/AR&D)",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.2.3.4.2": {
+      "supply": "Kết quả thử tách vạch của hàm lượng còn lại (nếu có).",
+      "department": "Phân tích (QC/AR&D)",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.3.1": {
+      "supply": "Bảng đánh giá rủi ro ban đầu của các công đoạn và thông số quy trình.",
+      "department": "Sản xuất và chuyển giao công nghệ",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.3.2": {
+      "supply": "Mô tả quy trình và các nghiên cứu phát triển: thiết bị, cỡ mẻ, thông số.",
+      "department": "Sản xuất và chuyển giao công nghệ",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.3.2.1": {
+      "supply": "Giới hạn nhiệt độ, độ ẩm, ánh sáng trong sản xuất và lý do.",
+      "department": "Sản xuất và chuyển giao công nghệ",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.3.2.2": {
+      "supply": "Số liệu hàm ẩm qua các công đoạn và giới hạn chấp nhận.",
+      "department": "Sản xuất và chuyển giao công nghệ",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.3.2.3": {
+      "supply": "Nghiên cứu trộn: thời gian, tốc độ, độ đồng đều tại các điểm lấy mẫu.",
+      "department": "Sản xuất và chuyển giao công nghệ",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.3.2.4": {
+      "supply": "Nghiên cứu dập viên: lực dập, tốc độ, ảnh hưởng đến độ cứng, mài mòn, hòa tan.",
+      "department": "Sản xuất và chuyển giao công nghệ",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.3.2.5": {
+      "supply": "Nghiên cứu bao phim: thông số bao, độ tăng khối lượng, ngoại quan, hòa tan.",
+      "department": "Sản xuất và chuyển giao công nghệ",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.3.3": {
+      "supply": "Kế hoạch và cơ sở nâng cỡ lô: thiết bị tương đương, thông số giữ nguyên.",
+      "department": "Sản xuất và chuyển giao công nghệ",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.3.3.1": {
+      "supply": "Số liệu các lô nâng cỡ của hàm lượng này.",
+      "department": "Sản xuất và chuyển giao công nghệ",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.3.3.2": {
+      "supply": "Số liệu các lô nâng cỡ của hàm lượng còn lại (nếu có).",
+      "department": "Sản xuất và chuyển giao công nghệ",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.3.4": {
+      "supply": "Bảng rủi ro cập nhật của quy trình và chiến lược kiểm soát.",
+      "department": "Đảm bảo chất lượng",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.4.1": {
+      "supply": "Đặc tính vật liệu bao bì sơ cấp, độ thấm ẩm, ánh sáng, số liệu chứng minh phù hợp.",
+      "department": "Phát triển bao bì",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.4.2": {
+      "supply": "Mô tả bao bì thứ cấp và lý do chọn.",
+      "department": "Phát triển bao bì",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.5": {
+      "supply": "Đặc tính vi sinh và lý do chọn phép thử, giới hạn; hoặc lý do không cần.",
+      "department": "Vi sinh (QC)",
+      "approved_by": "",
+      "approved_on": ""
+    },
+    "P.2.6": {
+      "supply": "Tương thích với dung môi pha loãng hoặc dụng cụ dùng thuốc (nếu có); nếu không thì ghi rõ.",
+      "department": "Đăng ký (RA)",
+      "approved_by": "",
+      "approved_on": ""
+    }
+  }
+}
